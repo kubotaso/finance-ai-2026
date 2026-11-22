@@ -13,9 +13,9 @@ short <- read_csv(
   col_types = cols(Date = col_date(), Code = col_character(),
                    C = col_character())
 )
-class(short$C)   # "character"
+short |> pull(C) |> class()   # "character"
 short <- short |> mutate(C = parse_number(C))
-class(short$C)   # "numeric"
+short |> pull(C) |> class()   # "numeric"
 short |> select(Date, Code, C)
 
 
@@ -104,5 +104,4 @@ indexed |>
   group_by(Code, Name) |>
   slice_tail(n = 1) |>
   select(Date, Code, Name, Index) |>
-  as.data.frame() |>
-  print(row.names = FALSE, digits = 5)
+  print(n = Inf)

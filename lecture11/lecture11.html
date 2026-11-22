@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="ja" xml:lang="ja">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.13" />
+  <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <title>第11回　R入門：株価データを読む、選ぶ、集計する</title>
   <style>
@@ -111,6 +111,7 @@ Markdown、Pythonとの文法の違い、株価CSVの読み込み、選択・変
 <li>Rの基本文法：代入、vector、型、繰り返し、条件分岐、関数</li>
 <li>仮想の株価CSVを読み込み、行数・列・欠損を確かめる</li>
 <li>行と列を選び、変数を作り、群ごとに集計する</li>
+<li>日次の株価と月次の売上高を、銘柄コードと年月で結合する</li>
 <li>数に見える文字列を変換し、前日からの収益率を計算する</li>
 <li>手計算との照合と、確認表の保存</li>
 <li>ggplot2で株価の折れ線と、初日を100にそろえた比較図を描く</li>
@@ -182,8 +183,8 @@ aria-hidden="true">Positron：中央にコードとConsole、右上にVariables�
 <h2 id="作業フォルダと教材">作業フォルダと教材</h2>
 <p><code>金融論</code> フォルダの中に、今回の作業用フォルダ
 <code>Lecture11</code> を作ります。配布資料の <code>workbook/</code>
-の中から、次のファイルと株価CSVを <code>Lecture11</code>
-にコピーします。</p>
+の中から、次のファイルと <code>data/</code> フォルダを
+<code>Lecture11</code> にコピーします。</p>
 <pre class="text"><code>金融論/
 └── Lecture11/
     ├── workbook.Rmd
@@ -192,9 +193,11 @@ aria-hidden="true">Positron：中央にコードとConsole、右上にVariables�
     ├── 02_base_r_and_tidyverse.R
     ├── 03_jquants_auto.R
     ├── 04_ggplot_prices.R
+    ├── 05_merge_daily_monthly.R
     └── data/
         ├── prices.csv
-        └── prices_short.csv</code></pre>
+        ├── prices_short.csv
+        └── monthly_sales.csv</code></pre>
 <p><code>prices.csv</code> と <code>prices_short.csv</code>
 は、第6回で使った仮想の株価データです。基本演習は手元のCSVで進められます。実行結果は
 <code>Lecture11/output/</code> に保存されます。</p>
@@ -685,9 +688,14 @@ href="workbook/02_base_r_and_tidyverse.R">02_base_r_and_tidyverse.R</a>
 <td><code>group_by(A)</code> と <code>summarise(...)</code></td>
 </tr>
 <tr>
+<td>左側の全行を残して結合する</td>
+<td><code>df.merge(other, on=keys, how="left")</code></td>
+<td><code>left_join(df, other, by = keys)</code></td>
+</tr>
+<tr>
 <td>欠損を数える</td>
 <td><code>df.isna().sum()</code></td>
-<td><code>colSums(is.na(df))</code></td>
+<td><code>summarise(across(everything(), ~ sum(is.na(.x))))</code></td>
 </tr>
 </tbody>
 </table>
@@ -701,18 +709,17 @@ href="workbook/02_base_r_and_tidyverse.R">02_base_r_and_tidyverse.R</a>
 <span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">Date =</span> <span class="fu">col_date</span>(), <span class="at">Code =</span> <span class="fu">col_character</span>(),</span>
 <span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>                   <span class="at">C =</span> <span class="fu">col_character</span>())</span>
 <span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(short<span class="sc">$</span>C)   <span class="co"># &quot;character&quot;</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>short <span class="sc">|&gt;</span> <span class="fu">pull</span>(C) <span class="sc">|&gt;</span> <span class="fu">class</span>()   <span class="co"># &quot;character&quot;</span></span>
 <span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>short <span class="ot">&lt;-</span> short <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">C =</span> <span class="fu">parse_number</span>(C))</span>
-<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(short<span class="sc">$</span>C)   <span class="co"># &quot;numeric&quot;</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>short <span class="sc">|&gt;</span> <span class="fu">pull</span>(C) <span class="sc">|&gt;</span> <span class="fu">class</span>()   <span class="co"># &quot;numeric&quot;</span></span>
 <span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>short <span class="sc">|&gt;</span> <span class="fu">select</span>(Date, Code, C)</span></code></pre></div>
 <p><code>parse_number("2,467")</code> は <code>2467</code>
 になります。終値の空欄は <code>NA</code>
 のままです。銘柄コードは計算する数ではなく名前として使うので、<code>"01110"</code>
 などの文字列を保ちます。</p>
 <h2 id="銘柄と日付を確かめる">銘柄と日付を確かめる</h2>
-<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">n_distinct</span>(prices<span class="sc">$</span>Code)   <span class="co"># 3</span></span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="fu">n_distinct</span>(prices<span class="sc">$</span>Date)   <span class="co"># 488</span></span>
-<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>prices <span class="sc">|&gt;</span> <span class="fu">count</span>(Code)</span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>prices <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="at">codes =</span> <span class="fu">n_distinct</span>(Code), <span class="at">dates =</span> <span class="fu">n_distinct</span>(Date))</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>prices <span class="sc">|&gt;</span> <span class="fu">count</span>(Code)</span></code></pre></div>
 <p><code>n_distinct()</code>
 は異なる値の数を数えます。銘柄コードは3種類、日付は488日あります。<code>count(Code)</code>
 では、銘柄ごとの行数がどれも488と分かります。</p>
@@ -762,47 +769,261 @@ href="workbook/02_base_r_and_tidyverse.R">02_base_r_and_tidyverse.R</a>
 Aの488行が残ります。銘柄コードは文字列なので引用符で囲み、値が等しいかを
 <code>==</code> で調べています。</p>
 <h2 id="欠損と0">欠損と0</h2>
-<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(<span class="fu">is.na</span>(prices1))</span>
-<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>prices1 <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="fu">is.na</span>(C))</span></code></pre></div>
-<p><code>C</code> と <code>AdjC</code>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>missing_counts <span class="ot">&lt;-</span> prices1 <span class="sc">|&gt;</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">everything</span>(), <span class="sc">~</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(.x))))</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>missing_counts</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>prices1 <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="fu">is.na</span>(C))</span></code></pre></div>
+<p><code>across(everything(), ...)</code>
+で各列に同じ計算を適用します。<code>sum(is.na(.x))</code>
+はその列の欠損数です。<code>C</code> と <code>AdjC</code>
 に欠損が1つずつあります。同じ行にある、2024年8月5日のRetail
 Cの値です。この日は売買が成立せず、終値は
 <code>NA</code>、出来高は0です。終値がないことと、取引された株数が0であることを、それぞれ別の列で表しています。</p>
+<h1
+id="merge-daily-monthly">left_joinで日次株価に月次売上高を付ける</h1>
+<p>株価表では、1行が「1社の1日」です。別の表にある月次売上高は、1行が「1社の1か月」です。例えばRetail
+Cの8月1日と8月5日の株価には、どちらにもRetail
+Cの8月の売上高が対応します。この対応を作るために、日付から年月を取り出し、銘柄コードと年月の両方が一致する行を探します。</p>
+<h2 id="日次表と月次表を用意する">日次表と月次表を用意する</h2>
+<p>株価表から2社の3日分を選びます。<code>format(Date, "%Y-%m")</code>
+は、8月1日も8月5日も同じ文字列 <code>"2024-08"</code> にします。</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>dates <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(<span class="fu">c</span>(<span class="st">&quot;2024-08-01&quot;</span>, <span class="st">&quot;2024-08-05&quot;</span>, <span class="st">&quot;2024-09-02&quot;</span>))</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>daily <span class="ot">&lt;-</span> prices <span class="sc">|&gt;</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(Code <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;01110&quot;</span>, <span class="st">&quot;03330&quot;</span>), Date <span class="sc">%in%</span> dates) <span class="sc">|&gt;</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Code, Date, C) <span class="sc">|&gt;</span></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Month =</span> <span class="fu">format</span>(Date, <span class="st">&quot;%Y-%m&quot;</span>))</span></code></pre></div>
+<p>月次表には演習用の架空の売上高が入っています。8月はAuto
+Aが1,200百万円、Retail Cが850百万円です。9月はRetail
+Cの行がありますが、売上高は欠損です。Auto Aの9月の行はありません。<a
+href="workbook/data/monthly_sales.csv">月次売上高のCSV</a></p>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>monthly <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">&quot;data/monthly_sales.csv&quot;</span>,</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>                    <span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">Code =</span> <span class="fu">col_character</span>(), <span class="at">Month =</span> <span class="fu">col_character</span>(),</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>                                     <span class="at">Sales_million_yen =</span> <span class="fu">col_double</span>())) <span class="sc">|&gt;</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">monthly_row =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<p><code>Code</code> を文字列で読むと、<code>"01110"</code>
+の先頭の0が残ります。<code>monthly_row</code>
+は、月次表に行があったことを結合後に確認するための目印です。</p>
+<h2 id="株価の6行を残して結合する">株価の6行を残して結合する</h2>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>keys <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;Code&quot;</span>, <span class="st">&quot;Month&quot;</span>)</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(<span class="fu">distinct</span>(monthly, Code, Month)) <span class="sc">==</span> <span class="fu">nrow</span>(monthly))</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>joined <span class="ot">&lt;-</span> daily <span class="sc">|&gt;</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(monthly, <span class="at">by =</span> keys) <span class="sc">|&gt;</span></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(Date, Code)</span></code></pre></div>
+<p><code>by</code>
+には照合に使う列を指定します。年月だけで照合すると、8月のAuto
+Aの株価にはRetail
+Cの売上高まで対応してしまいます。月次表に同じ銘柄・年月が2行あれば、対応する株価の行も2行に増えます。<code>distinct(monthly, Code, Month)</code>
+の行数が元の月次表と同じなら、各組は1行ずつです。</p>
+<h3 id="結合前の日次株価表-daily">結合前の日次株価表
+<code>daily</code></h3>
+<table>
+<thead>
+<tr>
+<th>日付</th>
+<th>銘柄コード</th>
+<th>年月</th>
+<th style="text-align: right;">終値（円）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2024-08-01</td>
+<td>01110</td>
+<td>2024-08</td>
+<td style="text-align: right;">2,454</td>
+</tr>
+<tr>
+<td>2024-08-01</td>
+<td>03330</td>
+<td>2024-08</td>
+<td style="text-align: right;">3,872</td>
+</tr>
+<tr>
+<td>2024-08-05</td>
+<td>01110</td>
+<td>2024-08</td>
+<td style="text-align: right;">2,467</td>
+</tr>
+<tr>
+<td>2024-08-05</td>
+<td>03330</td>
+<td>2024-08</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr>
+<td>2024-09-02</td>
+<td>01110</td>
+<td>2024-09</td>
+<td style="text-align: right;">2,829</td>
+</tr>
+<tr>
+<td>2024-09-02</td>
+<td>03330</td>
+<td>2024-09</td>
+<td style="text-align: right;">4,028</td>
+</tr>
+</tbody>
+</table>
+<h3 id="結合前の月次売上表-monthly">結合前の月次売上表
+<code>monthly</code></h3>
+<table>
+<thead>
+<tr>
+<th>銘柄コード</th>
+<th>年月</th>
+<th style="text-align: right;">月次売上高（百万円）</th>
+<th>monthly_row</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01110</td>
+<td>2024-08</td>
+<td style="text-align: right;">1,200</td>
+<td>TRUE</td>
+</tr>
+<tr>
+<td>03330</td>
+<td>2024-08</td>
+<td style="text-align: right;">850</td>
+<td>TRUE</td>
+</tr>
+<tr>
+<td>03330</td>
+<td>2024-09</td>
+<td style="text-align: right;">NA</td>
+<td>TRUE</td>
+</tr>
+</tbody>
+</table>
+<p>日次表で <code>03330</code> と <code>2024-08</code>
+が並ぶのは、8月1日と8月5日の2行です。月次表で同じ組が並ぶのは2行目だけです。この1行の売上高850百万円が、日次表の両方の日に付きます。</p>
+<h3 id="結合後の表-joined">結合後の表 <code>joined</code></h3>
+<p><code>left_join()</code>
+で左側の日次表の6行をすべて残し、対応する月次表の2列を右に加えた結果です。</p>
+<table style="width:99%;">
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 15%" />
+</colgroup>
+<thead>
+<tr>
+<th>日付</th>
+<th>銘柄コード</th>
+<th>年月</th>
+<th style="text-align: right;">終値（円）</th>
+<th style="text-align: right;">月次売上高（百万円）</th>
+<th>monthly_row</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2024-08-01</td>
+<td>01110</td>
+<td>2024-08</td>
+<td style="text-align: right;">2,454</td>
+<td style="text-align: right;">1,200</td>
+<td>TRUE</td>
+</tr>
+<tr>
+<td>2024-08-01</td>
+<td>03330</td>
+<td>2024-08</td>
+<td style="text-align: right;">3,872</td>
+<td style="text-align: right;">850</td>
+<td>TRUE</td>
+</tr>
+<tr>
+<td>2024-08-05</td>
+<td>01110</td>
+<td>2024-08</td>
+<td style="text-align: right;">2,467</td>
+<td style="text-align: right;">1,200</td>
+<td>TRUE</td>
+</tr>
+<tr>
+<td>2024-08-05</td>
+<td>03330</td>
+<td>2024-08</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">850</td>
+<td>TRUE</td>
+</tr>
+<tr>
+<td>2024-09-02</td>
+<td>01110</td>
+<td>2024-09</td>
+<td style="text-align: right;">2,829</td>
+<td style="text-align: right;">NA</td>
+<td>NA</td>
+</tr>
+<tr>
+<td>2024-09-02</td>
+<td>03330</td>
+<td>2024-09</td>
+<td style="text-align: right;">4,028</td>
+<td style="text-align: right;">NA</td>
+<td>TRUE</td>
+</tr>
+</tbody>
+</table>
+<p>8月5日のRetail
+Cでは、元の日次表で欠損していた終値がそのまま残っています。8月1日と8月5日の850百万円を足すと、同じ月の売上を二重に数えてしまいます。</p>
+<p>9月2日は両社とも売上高が <code>NA</code> です。Auto Aは
+<code>monthly_row</code> も <code>NA</code>
+なので、対応する月次の行がなかったと分かります。Retail Cは
+<code>TRUE</code>
+なので、月次の行は見つかり、そこに記録された売上高が欠損していたと分かります。</p>
+<p>両方の表に同じ銘柄・年月がある日だけを比べたいときは、<code>inner_join()</code>
+を使います。</p>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>matched <span class="ot">&lt;-</span> daily <span class="sc">|&gt;</span> <span class="fu">inner_join</span>(monthly, <span class="at">by =</span> keys)</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(matched)   <span class="co"># 5</span></span></code></pre></div>
+<p>日次表の6行のうち、5行が残ります。外れるのはAuto
+Aの9月2日だけです。Retail
+Cの9月2日は、売上高が欠損でもキーが一致するので残ります。base
+Rでは、先ほどの左結合を
+<code>merge(daily, monthly, by = keys, all.x = TRUE)</code>
+と書けます。<a
+href="workbook/05_merge_daily_monthly.R">6行と5行を比べるRスクリプト</a></p>
 <h1 id="列を作る">列を作る</h1>
 <h2 id="mutate">mutate</h2>
-<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>prices2 <span class="ot">&lt;-</span> prices1 <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">C_thousand_yen =</span> C <span class="sc">/</span> <span class="dv">1000</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>prices2 <span class="ot">&lt;-</span> prices1 <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">C_thousand_yen =</span> C <span class="sc">/</span> <span class="dv">1000</span>)</span></code></pre></div>
 <p>3日分の比較と同じ計算を、3銘柄・2年分の終値に使います。千円単位の列
 <code>C_thousand_yen</code> が加わり、元の <code>C</code>
 は円単位のまま残ります。</p>
 <h2 id="case_when">case_when</h2>
-<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>prices2 <span class="ot">&lt;-</span> prices2 <span class="sc">|&gt;</span></span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Name =</span> <span class="fu">case_when</span>(</span>
-<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>    Code <span class="sc">==</span> <span class="st">&quot;01110&quot;</span> <span class="sc">~</span> <span class="st">&quot;Auto A&quot;</span>,</span>
-<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>    Code <span class="sc">==</span> <span class="st">&quot;02220&quot;</span> <span class="sc">~</span> <span class="st">&quot;Auto B&quot;</span>,</span>
-<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>    Code <span class="sc">==</span> <span class="st">&quot;03330&quot;</span> <span class="sc">~</span> <span class="st">&quot;Retail C&quot;</span>,</span>
-<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>    <span class="cn">TRUE</span> <span class="sc">~</span> <span class="st">&quot;その他&quot;</span></span>
-<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>  ))</span></code></pre></div>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>prices2 <span class="ot">&lt;-</span> prices2 <span class="sc">|&gt;</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Name =</span> <span class="fu">case_when</span>(</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>    Code <span class="sc">==</span> <span class="st">&quot;01110&quot;</span> <span class="sc">~</span> <span class="st">&quot;Auto A&quot;</span>,</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>    Code <span class="sc">==</span> <span class="st">&quot;02220&quot;</span> <span class="sc">~</span> <span class="st">&quot;Auto B&quot;</span>,</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>    Code <span class="sc">==</span> <span class="st">&quot;03330&quot;</span> <span class="sc">~</span> <span class="st">&quot;Retail C&quot;</span>,</span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>    <span class="cn">TRUE</span> <span class="sc">~</span> <span class="st">&quot;その他&quot;</span></span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>  ))</span></code></pre></div>
 <p><code>case_when()</code> は上から条件を調べ、最初に当てはまった行の
 <code>~</code>
 の右の値を入れます。ここでは銘柄コードに対応する名前を付けています。</p>
 <h2 id="if_else">if_else</h2>
-<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>prices2 <span class="ot">&lt;-</span> prices2 <span class="sc">|&gt;</span></span>
-<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">volume_group =</span> <span class="fu">if_else</span>(Vo <span class="sc">&gt;=</span> <span class="dv">10000000</span>,</span>
-<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>                                <span class="st">&quot;1000万株以上&quot;</span>, <span class="st">&quot;1000万株未満&quot;</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>prices2 <span class="ot">&lt;-</span> prices2 <span class="sc">|&gt;</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">volume_group =</span> <span class="fu">if_else</span>(Vo <span class="sc">&gt;=</span> <span class="dv">10000000</span>,</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>                                <span class="st">&quot;1000万株以上&quot;</span>, <span class="st">&quot;1000万株未満&quot;</span>))</span></code></pre></div>
 <p><code>if_else(条件, 当てはまるとき, 当てはまらないとき)</code>
 で2つに分けます。ここでは、その日の出来高で行を分類しています。</p>
 <h1 id="前日からの収益率を計算する">前日からの収益率を計算する</h1>
 <p>前の営業日の調整済み終値で当日の値を割り、1を引くと収益率になります。100を掛けて%で表示します。Pythonの
 <code>shift(1)</code> にあたるのが、dplyrの <code>lag()</code>
 です。</p>
-<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>returns <span class="ot">&lt;-</span> prices2 <span class="sc">|&gt;</span></span>
-<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(Code, Date) <span class="sc">|&gt;</span></span>
-<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(Code) <span class="sc">|&gt;</span></span>
-<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">previous_close =</span> <span class="fu">lag</span>(AdjC),</span>
-<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">Change =</span> (AdjC <span class="sc">/</span> previous_close <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="dv">100</span></span>
-<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>returns <span class="ot">&lt;-</span> prices2 <span class="sc">|&gt;</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(Code, Date) <span class="sc">|&gt;</span></span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(Code) <span class="sc">|&gt;</span></span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">previous_close =</span> <span class="fu">lag</span>(AdjC),</span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">Change =</span> (AdjC <span class="sc">/</span> previous_close <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="dv">100</span></span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span></code></pre></div>
 <p><code>arrange()</code>
 で銘柄ごとに日付順に並べ、<code>group_by()</code>
 で銘柄を分けます。<code>lag(AdjC)</code>
@@ -811,21 +1032,21 @@ Cの値です。この日は売買が成立せず、終値は
 になります。価格が欠損した日は、その日と次の営業日の収益率が
 <code>NA</code> になります。</p>
 <p>Auto Bの株式分割の日を取り出します。</p>
-<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>returns <span class="sc">|&gt;</span></span>
-<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(Code <span class="sc">==</span> <span class="st">&quot;02220&quot;</span>, Date <span class="sc">==</span> <span class="fu">as.Date</span>(<span class="st">&quot;2025-04-01&quot;</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Date, AdjC, previous_close, Change)</span></code></pre></div>
+<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>returns <span class="sc">|&gt;</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(Code <span class="sc">==</span> <span class="st">&quot;02220&quot;</span>, Date <span class="sc">==</span> <span class="fu">as.Date</span>(<span class="st">&quot;2025-04-01&quot;</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Date, AdjC, previous_close, Change)</span></code></pre></div>
 <p>前日の調整済み終値は1,113.5円、当日は1,117円です。収益率は約0.31%です。調整済み終値を使うと、株式分割の前後を同じ株数の基準で比べられます。</p>
 <h1 id="銘柄ごとに集計する">銘柄ごとに集計する</h1>
 <h2 id="group_byとsummarise">group_byとsummarise</h2>
-<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>price_summary <span class="ot">&lt;-</span> prices2 <span class="sc">|&gt;</span></span>
-<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(Code, Name) <span class="sc">|&gt;</span></span>
-<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
-<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">days =</span> <span class="fu">n</span>(),</span>
-<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">priced_days =</span> <span class="fu">sum</span>(<span class="sc">!</span><span class="fu">is.na</span>(AdjC)),</span>
-<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_adjusted_close =</span> <span class="fu">mean</span>(AdjC, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span></span>
-<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>price_summary</span></code></pre></div>
+<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>price_summary <span class="ot">&lt;-</span> prices2 <span class="sc">|&gt;</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(Code, Name) <span class="sc">|&gt;</span></span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">days =</span> <span class="fu">n</span>(),</span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">priced_days =</span> <span class="fu">sum</span>(<span class="sc">!</span><span class="fu">is.na</span>(AdjC)),</span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_adjusted_close =</span> <span class="fu">mean</span>(AdjC, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span></span>
+<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a>price_summary</span></code></pre></div>
 <p><code>group_by()</code> で銘柄ごとに分け、<code>summarise()</code>
 で1銘柄1行へまとめます。<code>n()</code>
 は行数、ここではCSVに記録されている日数です。<code>priced_days</code>
@@ -876,9 +1097,9 @@ style="text-align: right;">調整済み終値の平均（円、小数第2位ま�
 Cの平均には、価格がある487日分を使っています。<code>.groups = "drop"</code>
 は、集計後の表にグループ分けを残さない指定です。</p>
 <h2 id="欠損の行を除く">欠損の行を除く</h2>
-<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>priced <span class="ot">&lt;-</span> prices2 <span class="sc">|&gt;</span> <span class="fu">drop_na</span>(AdjC)</span>
-<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(priced)   <span class="co"># 1463</span></span>
-<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>priced <span class="sc">|&gt;</span> <span class="fu">count</span>(Code)</span></code></pre></div>
+<div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>priced <span class="ot">&lt;-</span> prices2 <span class="sc">|&gt;</span> <span class="fu">drop_na</span>(AdjC)</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(priced)   <span class="co"># 1463</span></span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>priced <span class="sc">|&gt;</span> <span class="fu">count</span>(Code)</span></code></pre></div>
 <p><code>drop_na(AdjC)</code>
 は、調整済み終値が欠損している行を除きます。Auto AとAuto
 Bは488行、Retail Cは487行になります。</p>
@@ -886,26 +1107,26 @@ Bは488行、Retail Cは487行になります。</p>
 <h2 id="日分の終値">3日分の終値</h2>
 <p>CSVからAuto Aの同じ3日分を取り出し、最初に作った表 <code>d</code>
 と比べます。</p>
-<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>three_days <span class="ot">&lt;-</span> auto_a <span class="sc">|&gt;</span></span>
-<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(Date <span class="sc">&gt;=</span> <span class="fu">as.Date</span>(<span class="st">&quot;2024-08-01&quot;</span>), Date <span class="sc">&lt;=</span> <span class="fu">as.Date</span>(<span class="st">&quot;2024-08-05&quot;</span>))</span>
-<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>three_days <span class="sc">|&gt;</span> <span class="fu">select</span>(Date, C)</span>
-<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(three_days<span class="sc">$</span>C)   <span class="co"># 2471</span></span></code></pre></div>
+<div class="sourceCode" id="cb36"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>three_days <span class="ot">&lt;-</span> auto_a <span class="sc">|&gt;</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(Date <span class="sc">&gt;=</span> <span class="fu">as.Date</span>(<span class="st">&quot;2024-08-01&quot;</span>), Date <span class="sc">&lt;=</span> <span class="fu">as.Date</span>(<span class="st">&quot;2024-08-05&quot;</span>))</span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>three_days <span class="sc">|&gt;</span> <span class="fu">select</span>(Date, C)</span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>three_days <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="at">mean_close =</span> <span class="fu">mean</span>(C))   <span class="co"># 2471</span></span></code></pre></div>
 <p>日付と終値は、比較に使った表 <code>d</code>
 の3行と一致します。CSVから計算した平均も同じ2,471円になります。</p>
 <h2 id="naを含む平均">NAを含む平均</h2>
-<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(<span class="fu">c</span>(<span class="dv">3872</span>, <span class="dv">3914</span>, <span class="cn">NA</span>))</span>
-<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(<span class="fu">c</span>(<span class="dv">3872</span>, <span class="dv">3914</span>, <span class="cn">NA</span>), <span class="at">na.rm =</span> <span class="cn">TRUE</span>)   <span class="co"># 3893</span></span></code></pre></div>
+<div class="sourceCode" id="cb37"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(<span class="fu">c</span>(<span class="dv">3872</span>, <span class="dv">3914</span>, <span class="cn">NA</span>))</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(<span class="fu">c</span>(<span class="dv">3872</span>, <span class="dv">3914</span>, <span class="cn">NA</span>), <span class="at">na.rm =</span> <span class="cn">TRUE</span>)   <span class="co"># 3893</span></span></code></pre></div>
 <p>同じ3日間のRetail Cには、終値のない日が1日あります。通常の
 <code>mean()</code> は <code>NA</code> を返します。欠損を除くと、(3,872
 + 3,914) ÷ 2 = 3,893円です。平均に使った日数は2日です。</p>
 <h1 id="確認表を残す">確認表を残す</h1>
-<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dir.create</span>(<span class="st">&quot;output&quot;</span>, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>check_rows <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
-<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">step =</span> <span class="fu">c</span>(<span class="st">&quot;all rows&quot;</span>, <span class="st">&quot;AdjC not NA&quot;</span>, <span class="st">&quot;Auto A&quot;</span>),</span>
-<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">rows =</span> <span class="fu">c</span>(<span class="fu">nrow</span>(prices), <span class="fu">nrow</span>(priced), <span class="fu">nrow</span>(auto_a))</span>
-<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a><span class="fu">write_csv</span>(check_rows, <span class="st">&quot;output/price_check_rows.csv&quot;</span>)</span>
-<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a><span class="fu">write_csv</span>(price_summary, <span class="st">&quot;output/price_summary.csv&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb38"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dir.create</span>(<span class="st">&quot;output&quot;</span>, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>check_rows <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">step =</span> <span class="fu">c</span>(<span class="st">&quot;all rows&quot;</span>, <span class="st">&quot;AdjC not NA&quot;</span>, <span class="st">&quot;Auto A&quot;</span>),</span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">rows =</span> <span class="fu">c</span>(<span class="fu">nrow</span>(prices), <span class="fu">nrow</span>(priced), <span class="fu">nrow</span>(auto_a))</span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a><span class="fu">write_csv</span>(check_rows, <span class="st">&quot;output/price_check_rows.csv&quot;</span>)</span>
+<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a><span class="fu">write_csv</span>(price_summary, <span class="st">&quot;output/price_summary.csv&quot;</span>)</span></code></pre></div>
 <p>読み込んだ行数1,464、価格がある行数1,463、Auto
 Aの行数488を保存します。銘柄別の平均も
 <code>output/price_summary.csv</code>
@@ -918,15 +1139,15 @@ Aの終値を折れ線にし、3社の調整済み終値を初日100にそろえ
 <p><code>auto_a</code> は、先ほど銘柄コード <code>01110</code>
 で取り出した表です。横軸を日付 <code>Date</code>、縦軸を終値
 <code>C</code> にします。</p>
-<div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>p_close <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(auto_a, <span class="fu">aes</span>(<span class="at">x =</span> Date, <span class="at">y =</span> C)) <span class="sc">+</span></span>
-<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">color =</span> <span class="st">&quot;steelblue&quot;</span>, <span class="at">linewidth =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
-<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Auto A: closing price, 2024-01-04 to 2025-12-30&quot;</span>,</span>
-<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">&quot;Date&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Yen per share&quot;</span>,</span>
-<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">&quot;Source: Fictional data&quot;</span></span>
-<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span>
-<span id="cb35-9"><a href="#cb35-9" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(p_close)</span></code></pre></div>
+<div class="sourceCode" id="cb39"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>p_close <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(auto_a, <span class="fu">aes</span>(<span class="at">x =</span> Date, <span class="at">y =</span> C)) <span class="sc">+</span></span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">color =</span> <span class="st">&quot;steelblue&quot;</span>, <span class="at">linewidth =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Auto A: closing price, 2024-01-04 to 2025-12-30&quot;</span>,</span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">&quot;Date&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Yen per share&quot;</span>,</span>
+<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">&quot;Source: Fictional data&quot;</span></span>
+<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span>
+<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(p_close)</span></code></pre></div>
 <p><code>ggplot()</code> に表を渡し、<code>aes()</code>
 で列を軸に対応させます。Pythonの
 <code>ax.plot(auto_a["Date"], auto_a["C"])</code>
@@ -948,20 +1169,20 @@ id="最大値の点を元のcsvで確かめる">最大値の点を元のCSVで�
 <p>Auto Aの調整済み終値が最大の日を取り出します。Pythonの
 <code>idxmax()</code> で最大値の行を探した例を、Rでは
 <code>slice_max()</code> で書けます。</p>
-<div class="sourceCode" id="cb36"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>peak <span class="ot">&lt;-</span> prices <span class="sc">|&gt;</span></span>
-<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">csv_line =</span> <span class="fu">row_number</span>() <span class="sc">+</span> <span class="dv">1</span><span class="dt">L</span>) <span class="sc">|&gt;</span></span>
-<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(Code <span class="sc">==</span> <span class="st">&quot;01110&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(AdjC, <span class="at">n =</span> <span class="dv">1</span>)</span>
-<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>peak <span class="sc">|&gt;</span> <span class="fu">select</span>(Date, Code, AdjC, csv_line)</span></code></pre></div>
+<div class="sourceCode" id="cb40"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>peak <span class="ot">&lt;-</span> prices <span class="sc">|&gt;</span></span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">csv_line =</span> <span class="fu">row_number</span>() <span class="sc">+</span> <span class="dv">1</span><span class="dt">L</span>) <span class="sc">|&gt;</span></span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(Code <span class="sc">==</span> <span class="st">&quot;01110&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(AdjC, <span class="at">n =</span> <span class="dv">1</span>)</span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>peak <span class="sc">|&gt;</span> <span class="fu">select</span>(Date, Code, AdjC, csv_line)</span></code></pre></div>
 <p><code>row_number()</code>
 でCSVを読み込んだ順に1から番号を付けます。CSVの1行目は列名なので、1を足すとファイルの行番号になります。行を絞る前に番号を付けることで、元のCSVの位置が残ります。</p>
 <p>最大値は2025年12月24日の3,119円で、<code>data/prices.csv</code>
 の485行目です。ファイルの同じ行でも、日付・銘柄コード・価格を確認できます。</p>
 <p>Auto Aは <code>C</code> と <code>AdjC</code>
 が同じなので、先ほどの終値の折れ線にこの点を重ねられます。</p>
-<div class="sourceCode" id="cb37"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>p_peak <span class="ot">&lt;-</span> p_close <span class="sc">+</span></span>
-<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> peak, <span class="fu">aes</span>(<span class="at">y =</span> AdjC), <span class="at">color =</span> <span class="st">&quot;red&quot;</span>, <span class="at">size =</span> <span class="dv">3</span>)</span>
-<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(p_peak)</span></code></pre></div>
+<div class="sourceCode" id="cb41"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>p_peak <span class="ot">&lt;-</span> p_close <span class="sc">+</span></span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> peak, <span class="fu">aes</span>(<span class="at">y =</span> AdjC), <span class="at">color =</span> <span class="st">&quot;red&quot;</span>, <span class="at">size =</span> <span class="dv">3</span>)</span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(p_peak)</span></code></pre></div>
 <p><code>geom_point()</code>
 に最大値の表を渡すと、その日付と価格の位置に赤い点が加わります。線と点は、同じ図の部品として
 <code>+</code> で重ねられます。</p>
@@ -975,25 +1196,25 @@ Aの終値の最大値を赤い点で表示しています。2025年12月24日�
 <p><code>prices2</code> には、3社の調整済み終値 <code>AdjC</code>
 と会社名 <code>Name</code>
 が入っています。銘柄ごとに日付順に並べ、各日の価格を最初の日の価格で割って100を掛けます。</p>
-<div class="sourceCode" id="cb38"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>indexed <span class="ot">&lt;-</span> prices2 <span class="sc">|&gt;</span></span>
-<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(Code, Date) <span class="sc">|&gt;</span></span>
-<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(Code) <span class="sc">|&gt;</span></span>
-<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Index =</span> AdjC <span class="sc">/</span> <span class="fu">first</span>(AdjC) <span class="sc">*</span> <span class="dv">100</span>) <span class="sc">|&gt;</span></span>
-<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span></code></pre></div>
+<div class="sourceCode" id="cb42"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>indexed <span class="ot">&lt;-</span> prices2 <span class="sc">|&gt;</span></span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(Code, Date) <span class="sc">|&gt;</span></span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(Code) <span class="sc">|&gt;</span></span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Index =</span> AdjC <span class="sc">/</span> <span class="fu">first</span>(AdjC) <span class="sc">*</span> <span class="dv">100</span>) <span class="sc">|&gt;</span></span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span></code></pre></div>
 <p><code>first(AdjC)</code>
 は、それぞれの銘柄の最初の日の調整済み終値です。<code>Index</code>
 が110なら、初日から10%上がっています。</p>
-<div class="sourceCode" id="cb39"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>p_index <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(indexed, <span class="fu">aes</span>(<span class="at">x =</span> Date, <span class="at">y =</span> Index, <span class="at">color =</span> Name)) <span class="sc">+</span></span>
-<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
-<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;3 companies: adjusted closing price&quot;</span>,</span>
-<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">&quot;2024-01-04 = 100&quot;</span>,</span>
-<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">&quot;Date&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Index&quot;</span>, <span class="at">color =</span> <span class="st">&quot;Company&quot;</span>,</span>
-<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">&quot;Source: Fictional data&quot;</span></span>
-<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
-<span id="cb39-10"><a href="#cb39-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">&quot;bottom&quot;</span>)</span>
-<span id="cb39-11"><a href="#cb39-11" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(p_index)</span></code></pre></div>
+<div class="sourceCode" id="cb43"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>p_index <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(indexed, <span class="fu">aes</span>(<span class="at">x =</span> Date, <span class="at">y =</span> Index, <span class="at">color =</span> Name)) <span class="sc">+</span></span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;3 companies: adjusted closing price&quot;</span>,</span>
+<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">&quot;2024-01-04 = 100&quot;</span>,</span>
+<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">&quot;Date&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Index&quot;</span>, <span class="at">color =</span> <span class="st">&quot;Company&quot;</span>,</span>
+<span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">&quot;Source: Fictional data&quot;</span></span>
+<span id="cb43-8"><a href="#cb43-8" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb43-9"><a href="#cb43-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb43-10"><a href="#cb43-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">&quot;bottom&quot;</span>)</span>
+<span id="cb43-11"><a href="#cb43-11" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(p_index)</span></code></pre></div>
 <p><code>aes(color = Name)</code>
 で会社ごとに線の色が変わり、凡例も付きます。Pythonでは <code>for</code>
 で銘柄を1つずつ選んで線を重ねました。ggplot2では、会社名の列を色に対応させると、3社分の線をまとめて描けます。</p>
@@ -1012,13 +1233,13 @@ Bが96.0です。初日からの変化は、それぞれ13.8%の上昇、13.8%�
 <h2 id="図を保存する">図を保存する</h2>
 <p><code>ggsave()</code>
 にファイル名と図を渡すと、PNGとして保存できます。</p>
-<div class="sourceCode" id="cb40"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dir.create</span>(<span class="st">&quot;output&quot;</span>, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">&quot;output/ggplot_auto_a_close.png&quot;</span>, <span class="at">plot =</span> p_close,</span>
-<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>       <span class="at">width =</span> <span class="dv">8</span>, <span class="at">height =</span> <span class="dv">4</span>, <span class="at">dpi =</span> <span class="dv">150</span>)</span>
-<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">&quot;output/ggplot_auto_a_peak.png&quot;</span>, <span class="at">plot =</span> p_peak,</span>
-<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>       <span class="at">width =</span> <span class="dv">8</span>, <span class="at">height =</span> <span class="dv">4</span>, <span class="at">dpi =</span> <span class="dv">150</span>)</span>
-<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">&quot;output/ggplot_prices_index.png&quot;</span>, <span class="at">plot =</span> p_index,</span>
-<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a>       <span class="at">width =</span> <span class="dv">8</span>, <span class="at">height =</span> <span class="fl">4.5</span>, <span class="at">dpi =</span> <span class="dv">150</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb44"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dir.create</span>(<span class="st">&quot;output&quot;</span>, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">&quot;output/ggplot_auto_a_close.png&quot;</span>, <span class="at">plot =</span> p_close,</span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>       <span class="at">width =</span> <span class="dv">8</span>, <span class="at">height =</span> <span class="dv">4</span>, <span class="at">dpi =</span> <span class="dv">150</span>)</span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">&quot;output/ggplot_auto_a_peak.png&quot;</span>, <span class="at">plot =</span> p_peak,</span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a>       <span class="at">width =</span> <span class="dv">8</span>, <span class="at">height =</span> <span class="dv">4</span>, <span class="at">dpi =</span> <span class="dv">150</span>)</span>
+<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">&quot;output/ggplot_prices_index.png&quot;</span>, <span class="at">plot =</span> p_index,</span>
+<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a>       <span class="at">width =</span> <span class="dv">8</span>, <span class="at">height =</span> <span class="fl">4.5</span>, <span class="at">dpi =</span> <span class="dv">150</span>)</span></code></pre></div>
 <p>3枚の図は <code>Lecture11/output/</code>
 で確認できます。型の変換、収益率の計算、CSVの読み込みから作図・保存までのコードは、<a
 href="workbook/04_ggplot_prices.R">04_ggplot_prices.R</a>
@@ -1103,14 +1324,14 @@ V2では、HTTPのGETという方法でデータを求めます。</p>
 <code>fromJSON()</code> でJSONをRのデータに変換します。</p>
 <p>スクリプトの処理を1社分に絞ると、次のようになります。<code>api_key</code>
 は、ファイルから読み込んだキーを入れる変数です。</p>
-<div class="sourceCode" id="cb45"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>address <span class="ot">&lt;-</span> <span class="fu">paste0</span>(</span>
-<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;https://api.jquants.com/v2/equities/bars/daily&quot;</span>,</span>
-<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;?code=72030&amp;from=2025-01-01&amp;to=2025-06-30&quot;</span></span>
-<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>connection <span class="ot">&lt;-</span> <span class="fu">url</span>(address, <span class="at">headers =</span> <span class="fu">c</span>(<span class="st">&quot;x-api-key&quot;</span> <span class="ot">=</span> api_key),</span>
-<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>                  <span class="at">method =</span> <span class="st">&quot;libcurl&quot;</span>)</span>
-<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a>body <span class="ot">&lt;-</span> jsonlite<span class="sc">::</span><span class="fu">fromJSON</span>(connection)</span>
-<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a>toyota <span class="ot">&lt;-</span> body<span class="sc">$</span>data</span></code></pre></div>
+<div class="sourceCode" id="cb49"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>address <span class="ot">&lt;-</span> <span class="fu">paste0</span>(</span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;https://api.jquants.com/v2/equities/bars/daily&quot;</span>,</span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;?code=72030&amp;from=2025-01-01&amp;to=2025-06-30&quot;</span></span>
+<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb49-5"><a href="#cb49-5" aria-hidden="true" tabindex="-1"></a>connection <span class="ot">&lt;-</span> <span class="fu">url</span>(address, <span class="at">headers =</span> <span class="fu">c</span>(<span class="st">&quot;x-api-key&quot;</span> <span class="ot">=</span> api_key),</span>
+<span id="cb49-6"><a href="#cb49-6" aria-hidden="true" tabindex="-1"></a>                  <span class="at">method =</span> <span class="st">&quot;libcurl&quot;</span>)</span>
+<span id="cb49-7"><a href="#cb49-7" aria-hidden="true" tabindex="-1"></a>body <span class="ot">&lt;-</span> jsonlite<span class="sc">::</span><span class="fu">fromJSON</span>(connection)</span>
+<span id="cb49-8"><a href="#cb49-8" aria-hidden="true" tabindex="-1"></a>toyota <span class="ot">&lt;-</span> body<span class="sc">$</span>data</span></code></pre></div>
 <p><code>body</code> は返答全体、<code>body$data</code>
 はその中の株価の表です。続いて <code>Date</code>
 を日付型に直し、日付順に並べると、CSVから読んだ表と同じように集計や作図ができます。</p>
@@ -1124,7 +1345,7 @@ V2では、HTTPのGETという方法でデータを求めます。</p>
 <p><a href="workbook/03_jquants_auto.R">03_jquants_auto.R</a>
 は、会社名と業種を確認し、調整済み終値を取得して2枚の図を作るスクリプトです。接続とJSONから表への変換を関数にまとめています。<code>Lecture11/</code>
 を作業場所にして、次のように実行できます。</p>
-<div class="sourceCode" id="cb46"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">&quot;03_jquants_auto.R&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb50"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">&quot;03_jquants_auto.R&quot;</span>)</span></code></pre></div>
 <p>図は <code>output/jquants_auto_close.png</code> と
 <code>output/jquants_auto_index.png</code>
 に保存されます。取得した株価と比較表も同じフォルダに残ります。</p>
@@ -1147,17 +1368,20 @@ aria-hidden="true">自動車3社の価格指数：2025年1〜6月、2025年1月6
 API V2。</figcaption>
 </figure>
 <p>6月30日の指数は、トヨタが82.8、ホンダが88.3、日産が73.7です。この期間は3社とも初日の100を下回り、下落率が最も大きいのは日産です。</p>
-<p>線を描く部分では、R本体の <code>plot()</code> と <code>lines()</code>
-を使います。<code>plot()</code>
-でトヨタの線と座標軸を描き、<code>lines()</code>
-でホンダと日産の線を加えています。</p>
-<div class="sourceCode" id="cb47"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(auto_dates, auto_index[, <span class="st">&quot;Toyota&quot;</span>], <span class="at">type =</span> <span class="st">&quot;l&quot;</span>,</span>
-<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>     <span class="at">ylim =</span> <span class="fu">range</span>(auto_index), <span class="at">col =</span> <span class="st">&quot;#2266AA&quot;</span>, <span class="at">lwd =</span> <span class="dv">2</span>,</span>
-<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">&quot;Date&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Index (first day = 100)&quot;</span>)</span>
-<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a><span class="fu">lines</span>(auto_dates, auto_index[, <span class="st">&quot;Honda&quot;</span>], <span class="at">col =</span> <span class="st">&quot;#CC5533&quot;</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span>
-<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a><span class="fu">lines</span>(auto_dates, auto_index[, <span class="st">&quot;Nissan&quot;</span>], <span class="at">col =</span> <span class="st">&quot;#228866&quot;</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span>
-<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">&quot;bottomleft&quot;</span>, <span class="at">legend =</span> <span class="fu">c</span>(<span class="st">&quot;Toyota&quot;</span>, <span class="st">&quot;Honda&quot;</span>, <span class="st">&quot;Nissan&quot;</span>),</span>
-<span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a>       <span class="at">col =</span> <span class="fu">c</span>(<span class="st">&quot;#2266AA&quot;</span>, <span class="st">&quot;#CC5533&quot;</span>, <span class="st">&quot;#228866&quot;</span>), <span class="at">lty =</span> <span class="dv">1</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span></code></pre></div>
+<p>株価表に銘柄コードで会社名を付け、3社の調整済み終値がそろう日を残します。日付順に並べた表
+<code>common</code> で銘柄ごとに <code>first(AdjC)</code>
+を取ると、3社とも同じ取引日を100として比較できます。</p>
+<div class="sourceCode" id="cb51"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>indexed <span class="ot">&lt;-</span> common <span class="sc">|&gt;</span></span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(Code) <span class="sc">|&gt;</span></span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Index =</span> <span class="dv">100</span> <span class="sc">*</span> AdjC <span class="sc">/</span> <span class="fu">first</span>(AdjC)) <span class="sc">|&gt;</span></span>
+<span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span>
+<span id="cb51-5"><a href="#cb51-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb51-6"><a href="#cb51-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(indexed, <span class="fu">aes</span>(<span class="at">x =</span> Date, <span class="at">y =</span> Index, <span class="at">color =</span> Name)) <span class="sc">+</span></span>
+<span id="cb51-7"><a href="#cb51-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
+<span id="cb51-8"><a href="#cb51-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">100</span>, <span class="at">linetype =</span> <span class="st">&quot;dashed&quot;</span>)</span></code></pre></div>
+<p><code>color = Name</code>
+で各社の線を色分けし、<code>geom_hline()</code>
+で初日の水準に横線を引きます。</p>
 <p>同じ期間でも、株価の水準と、出発点からの変化率では見える関係が変わります。1枚目は円での水準、2枚目は初日からの値動きを比較する図です。</p>
 <h1 id="この回の要点">この回の要点</h1>
 <ul>
@@ -1166,7 +1390,19 @@ API V2。</figcaption>
 <li><code>select()</code>、<code>filter()</code>、<code>mutate()</code>
 で表を整え、<code>group_by()</code> と <code>summarise()</code>
 で銘柄別に集計します。</li>
+<li><code>left_join()</code>
+は左の表の全行を残し、<code>inner_join()</code>
+は両方の表にキーがある行を残します。</li>
 <li>欠損を除くと、平均に使う日数も変わります。行数と価格のある日数を一緒に確かめます。</li>
 </ul>
+<h1 id="補論-codexでvs-codeを操作する">補論　CodexでVS
+Codeを操作する</h1>
+<p>Codexには、VS
+Codeの画面を操作してもらう使い方もあります。開きたいファイルと画面での並べ方を伝えると、Codexがエディターを分割してファイルを開きます。</p>
+<p>たとえば、自動車3社の株価を描いたあと、2枚の図を見比べたいとします。<code>Lecture11</code>
+をVS Codeで開いた状態で、Codexにこう頼みます。</p>
+<pre class="text"><code>VS Codeを操作して、output/jquants_auto_close.png を左に、
+output/jquants_auto_index.png を右に並べて。2枚を同時に見られるようにして。</code></pre>
+<p>左に円建ての調整済み終値、右に初日を100とした指数が表示されます。両方の図の右端（6月30日）を見ると、株価が最も高いのはトヨタ（2,493円）、初日からの下落率が最も小さいのはホンダ（指数88.3）です。</p>
 </body>
 </html>

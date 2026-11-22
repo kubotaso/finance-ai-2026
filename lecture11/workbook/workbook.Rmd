@@ -246,8 +246,7 @@ glimpse(prices)
 実行する
 
 ```{r}
-n_distinct(prices$Code)
-n_distinct(prices$Date)
+prices |> summarise(codes = n_distinct(Code), dates = n_distinct(Date))
 prices |> count(Code)
 ```
 
@@ -255,7 +254,7 @@ prices |> count(Code)
 
 やってみる
 
-`min(prices$Date)` と `max(prices$Date)` で、最初と最後の日付が分かります。2024年1月4日と2025年12月30日です。
+`prices |> summarise(start = min(Date), end = max(Date))` で、最初と最後の日付が分かります。2024年1月4日と2025年12月30日です。
 
 ```{r}
 # ここに書きます
@@ -270,7 +269,7 @@ prices |> count(Code)
 ```{r}
 prices1 <- prices |> select(Date, Code, C, AdjC, Vo)
 ncol(prices1)
-head(prices1)
+prices1 |> slice_head(n = 6)
 ```
 
 日付、銘柄コード、終値、調整済み終値、出来高の5列を残します。`C` と `AdjC` の単位は円、`Vo` の単位は株です。Auto Bは2025年4月1日に株式分割があり、`AdjC` は分割前後の価格を同じ1株の単位にそろえています。
@@ -299,11 +298,13 @@ Auto Aの488行になります。銘柄コードは文字列なので引用符�
 実行する
 
 ```{r}
-colSums(is.na(prices1))
+missing_counts <- prices1 |>
+  summarise(across(everything(), ~ sum(is.na(.x))))
+missing_counts
 prices1 |> filter(is.na(C))
 ```
 
-`C` と `AdjC` に欠損が1つずつあります。2024年8月5日のRetail Cは売買が成立せず、終値が `NA`、出来高が0です。`is.na()` は欠損なら `TRUE` を返し、`colSums()` は列ごとにその数を数えます。
+`C` と `AdjC` に欠損が1つずつあります。2024年8月5日のRetail Cは売買が成立せず、終値が `NA`、出来高が0です。`across(everything(), ...)` で各列に同じ計算を適用し、`sum(is.na(.x))` でその列の欠損数を数えます。
 
 # 4. 列を作る
 
@@ -313,7 +314,7 @@ prices1 |> filter(is.na(C))
 
 ```{r}
 prices2 <- prices1 |> mutate(C_thousand_yen = C / 1000)
-head(prices2)
+prices2 |> slice_head(n = 6)
 ```
 
 元の終値を1,000で割り、千円単位の列を追加します。元の列は円単位のまま残ります。
@@ -422,7 +423,7 @@ identical(tab1, tab3)
 three_days <- auto_a |>
   filter(Date >= as.Date("2024-08-01"), Date <= as.Date("2024-08-05"))
 three_days |> select(Date, C)
-mean(three_days$C)
+three_days |> summarise(mean_close = mean(C))
 ```
 
 終値は2,454円、2,492円、2,467円です。平均は (2,454 + 2,492 + 2,467) ÷ 3 = 2,471円になります。
@@ -436,9 +437,9 @@ retail_three <- prices1 |>
   filter(Code == "03330",
          Date >= as.Date("2024-08-01"), Date <= as.Date("2024-08-05"))
 retail_three |> select(Date, C, Vo)
-mean(retail_three$C)
-mean(retail_three$C, na.rm = TRUE)
-sum(!is.na(retail_three$C))
+retail_three |>
+  summarise(mean_all = mean(C), mean_priced = mean(C, na.rm = TRUE),
+            priced_days = sum(!is.na(C)))
 ```
 
 終値は3,872円、3,914円、`NA` です。通常の平均は `NA`、欠損を除いた平均は (3,872 + 3,914) ÷ 2 = 3,893円になります。平均に使った日数は2日です。
@@ -453,10 +454,8 @@ check_rows <- tibble(
   step = c("all rows", "AdjC not NA", "Auto A"),
   rows = c(nrow(prices), nrow(priced), nrow(auto_a))
 )
-check_missing <- tibble(
-  variable = names(prices1),
-  n_missing = colSums(is.na(prices1))
-)
+check_missing <- missing_counts |>
+  pivot_longer(everything(), names_to = "variable", values_to = "n_missing")
 write_csv(check_rows, "output/price_check_rows.csv")
 write_csv(check_missing, "output/price_check_missing.csv")
 write_csv(price_summary, "output/price_summary.csv")

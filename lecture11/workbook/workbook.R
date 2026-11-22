@@ -73,22 +73,23 @@ nrow(prices)
 ncol(prices)
 glimpse(prices)
 
-n_distinct(prices$Code)
-n_distinct(prices$Date)
+prices |> summarise(codes = n_distinct(Code), dates = n_distinct(Date))
 prices |> count(Code)
 
 prices1 <- prices |> select(Date, Code, C, AdjC, Vo)
 ncol(prices1)
-head(prices1)
+prices1 |> slice_head(n = 6)
 
 auto_a <- prices1 |> filter(Code == "01110")
 nrow(auto_a)
 
-colSums(is.na(prices1))
+missing_counts <- prices1 |>
+  summarise(across(everything(), ~ sum(is.na(.x))))
+missing_counts
 prices1 |> filter(is.na(C))
 
 prices2 <- prices1 |> mutate(C_thousand_yen = C / 1000)
-head(prices2)
+prices2 |> slice_head(n = 6)
 
 prices2 <- prices2 |>
   mutate(Name = case_when(
@@ -127,25 +128,23 @@ identical(tab1, tab3)
 three_days <- auto_a |>
   filter(Date >= as.Date("2024-08-01"), Date <= as.Date("2024-08-05"))
 three_days |> select(Date, C)
-mean(three_days$C)
+three_days |> summarise(mean_close = mean(C))
 
 retail_three <- prices1 |>
   filter(Code == "03330",
          Date >= as.Date("2024-08-01"), Date <= as.Date("2024-08-05"))
 retail_three |> select(Date, C, Vo)
-mean(retail_three$C)
-mean(retail_three$C, na.rm = TRUE)
-sum(!is.na(retail_three$C))
+retail_three |>
+  summarise(mean_all = mean(C), mean_priced = mean(C, na.rm = TRUE),
+            priced_days = sum(!is.na(C)))
 
 dir.create("output", showWarnings = FALSE)
 check_rows <- tibble(
   step = c("all rows", "AdjC not NA", "Auto A"),
   rows = c(nrow(prices), nrow(priced), nrow(auto_a))
 )
-check_missing <- tibble(
-  variable = names(prices1),
-  n_missing = colSums(is.na(prices1))
-)
+check_missing <- missing_counts |>
+  pivot_longer(everything(), names_to = "variable", values_to = "n_missing")
 write_csv(check_rows, "output/price_check_rows.csv")
 write_csv(check_missing, "output/price_check_missing.csv")
 write_csv(price_summary, "output/price_summary.csv")

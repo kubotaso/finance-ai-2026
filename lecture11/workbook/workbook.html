@@ -392,13 +392,13 @@ CodeのR拡張ではchunkの上に出る Run Chunk、RStudioではchunkの右上
 を開きます。RStudioを使う場合も、このファイルを開けます。</p>
 <p>下のchunkで、Rとパッケージの版、作業フォルダ名が表示されます。環境の準備でerrorが出た場合は、その表示をCodexに見せて設定を頼めます。</p>
 <pre class="r"><code>R.version.string</code></pre>
-<pre><code>## [1] &quot;R version 4.6.2 (2026-10-29)&quot;</code></pre>
+<pre><code>## [1] &quot;R version 4.6.1 (2026-06-24)&quot;</code></pre>
 <pre class="r"><code>packageVersion(&quot;tidyverse&quot;)</code></pre>
 <pre><code>## [1] &#39;2.0.0&#39;</code></pre>
 <pre class="r"><code>packageVersion(&quot;rmarkdown&quot;)</code></pre>
 <pre><code>## [1] &#39;2.32&#39;</code></pre>
 <pre class="r"><code>basename(getwd())</code></pre>
-<pre><code>## [1] &quot;Lecture11&quot;</code></pre>
+<pre><code>## [1] &quot;workbook&quot;</code></pre>
 <p>最後の行は、作業ディレクトリのfolder名です。<code>Lecture11</code>
 と出れば、この後の <code>data/prices.csv</code>
 のような相対pathがそのまま通ります。</p>
@@ -581,7 +581,7 @@ future_value(100, 0.10, 2)</code></pre>
 <pre><code>## ── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
 ## ✔ dplyr     1.2.1     ✔ readr     2.2.0
 ## ✔ forcats   1.0.1     ✔ stringr   1.6.0
-## ✔ ggplot2   4.0.4     ✔ tibble    3.3.1
+## ✔ ggplot2   4.0.3     ✔ tibble    3.3.1
 ## ✔ lubridate 1.9.5     ✔ tidyr     1.3.2
 ## ✔ purrr     1.2.2     
 ## ── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
@@ -619,10 +619,11 @@ nrow(prices)</code></pre>
 <div id="行は1銘柄の1日" class="section level2">
 <h2>2-2　1行は1銘柄の1日</h2>
 <p>実行する</p>
-<pre class="r"><code>n_distinct(prices$Code)</code></pre>
-<pre><code>## [1] 3</code></pre>
-<pre class="r"><code>n_distinct(prices$Date)</code></pre>
-<pre><code>## [1] 488</code></pre>
+<pre class="r"><code>prices |&gt; summarise(codes = n_distinct(Code), dates = n_distinct(Date))</code></pre>
+<pre><code>## # A tibble: 1 × 2
+##   codes dates
+##   &lt;int&gt; &lt;int&gt;
+## 1     3   488</code></pre>
 <pre class="r"><code>prices |&gt; count(Code)</code></pre>
 <pre><code>## # A tibble: 3 × 2
 ##   Code      n
@@ -634,7 +635,7 @@ nrow(prices)</code></pre>
 は表 <code>prices</code> の銘柄コードの列です。<code>|&gt;</code>
 は左の結果を右の関数に渡します。</p>
 <p>やってみる</p>
-<p><code>min(prices$Date)</code> と <code>max(prices$Date)</code>
+<p><code>prices |&gt; summarise(start = min(Date), end = max(Date))</code>
 で、最初と最後の日付が分かります。2024年1月4日と2025年12月30日です。</p>
 <pre class="r"><code># ここに書きます</code></pre>
 </div>
@@ -647,7 +648,7 @@ nrow(prices)</code></pre>
 <pre class="r"><code>prices1 &lt;- prices |&gt; select(Date, Code, C, AdjC, Vo)
 ncol(prices1)</code></pre>
 <pre><code>## [1] 5</code></pre>
-<pre class="r"><code>head(prices1)</code></pre>
+<pre class="r"><code>prices1 |&gt; slice_head(n = 6)</code></pre>
 <pre><code>## # A tibble: 6 × 5
 ##   Date       Code      C  AdjC       Vo
 ##   &lt;date&gt;     &lt;chr&gt; &lt;dbl&gt; &lt;dbl&gt;    &lt;dbl&gt;
@@ -680,9 +681,13 @@ Bの488行を取り出せます。<code>auto_a</code>
 <div id="欠損と0" class="section level2">
 <h2>3-3　欠損と0</h2>
 <p>実行する</p>
-<pre class="r"><code>colSums(is.na(prices1))</code></pre>
-<pre><code>## Date Code    C AdjC   Vo 
-##    0    0    1    1    0</code></pre>
+<pre class="r"><code>missing_counts &lt;- prices1 |&gt;
+  summarise(across(everything(), ~ sum(is.na(.x))))
+missing_counts</code></pre>
+<pre><code>## # A tibble: 1 × 5
+##    Date  Code     C  AdjC    Vo
+##   &lt;int&gt; &lt;int&gt; &lt;int&gt; &lt;int&gt; &lt;int&gt;
+## 1     0     0     1     1     0</code></pre>
 <pre class="r"><code>prices1 |&gt; filter(is.na(C))</code></pre>
 <pre><code>## # A tibble: 1 × 5
 ##   Date       Code      C  AdjC    Vo
@@ -690,9 +695,9 @@ Bの488行を取り出せます。<code>auto_a</code>
 ## 1 2024-08-05 03330    NA    NA     0</code></pre>
 <p><code>C</code> と <code>AdjC</code>
 に欠損が1つずつあります。2024年8月5日のRetail Cは売買が成立せず、終値が
-<code>NA</code>、出来高が0です。<code>is.na()</code> は欠損なら
-<code>TRUE</code> を返し、<code>colSums()</code>
-は列ごとにその数を数えます。</p>
+<code>NA</code>、出来高が0です。<code>across(everything(), ...)</code>
+で各列に同じ計算を適用し、<code>sum(is.na(.x))</code>
+でその列の欠損数を数えます。</p>
 </div>
 </div>
 <div id="列を作る" class="section level1">
@@ -701,7 +706,7 @@ Bの488行を取り出せます。<code>auto_a</code>
 <h2>4-1　mutateで単位を変える</h2>
 <p>実行する</p>
 <pre class="r"><code>prices2 &lt;- prices1 |&gt; mutate(C_thousand_yen = C / 1000)
-head(prices2)</code></pre>
+prices2 |&gt; slice_head(n = 6)</code></pre>
 <pre><code>## # A tibble: 6 × 6
 ##   Date       Code      C  AdjC       Vo C_thousand_yen
 ##   &lt;date&gt;     &lt;chr&gt; &lt;dbl&gt; &lt;dbl&gt;    &lt;dbl&gt;          &lt;dbl&gt;
@@ -829,8 +834,11 @@ three_days |&gt; select(Date, C)</code></pre>
 ## 1 2024-08-01  2454
 ## 2 2024-08-02  2492
 ## 3 2024-08-05  2467</code></pre>
-<pre class="r"><code>mean(three_days$C)</code></pre>
-<pre><code>## [1] 2471</code></pre>
+<pre class="r"><code>three_days |&gt; summarise(mean_close = mean(C))</code></pre>
+<pre><code>## # A tibble: 1 × 1
+##   mean_close
+##        &lt;dbl&gt;
+## 1       2471</code></pre>
 <p>終値は2,454円、2,492円、2,467円です。平均は (2,454 + 2,492 + 2,467) ÷
 3 = 2,471円になります。</p>
 </div>
@@ -847,12 +855,13 @@ retail_three |&gt; select(Date, C, Vo)</code></pre>
 ## 1 2024-08-01  3872 5279400
 ## 2 2024-08-02  3914 1936800
 ## 3 2024-08-05    NA       0</code></pre>
-<pre class="r"><code>mean(retail_three$C)</code></pre>
-<pre><code>## [1] NA</code></pre>
-<pre class="r"><code>mean(retail_three$C, na.rm = TRUE)</code></pre>
-<pre><code>## [1] 3893</code></pre>
-<pre class="r"><code>sum(!is.na(retail_three$C))</code></pre>
-<pre><code>## [1] 2</code></pre>
+<pre class="r"><code>retail_three |&gt;
+  summarise(mean_all = mean(C), mean_priced = mean(C, na.rm = TRUE),
+            priced_days = sum(!is.na(C)))</code></pre>
+<pre><code>## # A tibble: 1 × 3
+##   mean_all mean_priced priced_days
+##      &lt;dbl&gt;       &lt;dbl&gt;       &lt;int&gt;
+## 1       NA        3893           2</code></pre>
 <p>終値は3,872円、3,914円、<code>NA</code> です。通常の平均は
 <code>NA</code>、欠損を除いた平均は (3,872 + 3,914) ÷ 2 =
 3,893円になります。平均に使った日数は2日です。</p>
@@ -866,10 +875,8 @@ check_rows &lt;- tibble(
   step = c(&quot;all rows&quot;, &quot;AdjC not NA&quot;, &quot;Auto A&quot;),
   rows = c(nrow(prices), nrow(priced), nrow(auto_a))
 )
-check_missing &lt;- tibble(
-  variable = names(prices1),
-  n_missing = colSums(is.na(prices1))
-)
+check_missing &lt;- missing_counts |&gt;
+  pivot_longer(everything(), names_to = &quot;variable&quot;, values_to = &quot;n_missing&quot;)
 write_csv(check_rows, &quot;output/price_check_rows.csv&quot;)
 write_csv(check_missing, &quot;output/price_check_missing.csv&quot;)
 write_csv(price_summary, &quot;output/price_summary.csv&quot;)
@@ -883,7 +890,7 @@ check_rows</code></pre>
 <pre class="r"><code>check_missing</code></pre>
 <pre><code>## # A tibble: 5 × 2
 ##   variable n_missing
-##   &lt;chr&gt;        &lt;dbl&gt;
+##   &lt;chr&gt;        &lt;int&gt;
 ## 1 Date             0
 ## 2 Code             0
 ## 3 C                1

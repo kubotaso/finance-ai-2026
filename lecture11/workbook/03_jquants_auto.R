@@ -1,11 +1,12 @@
-# J-Quantsで自動車3社の株価を取得し、R標準の作図機能で比較します。
+# J-Quantsで自動車3社の株価を取得し、ggplot2で比較します。
 # Lecture11/を作業場所にして実行します。JSONの読み込みにjsonliteを使います。
 # APIキーはapi_key.txtまたは環境変数JQUANTS_API_KEYから読みます。
 
-companies <- data.frame(
+library(tidyverse)
+
+companies <- tibble(
   Code = c("72030", "72670", "72010"),
-  Name = c("Toyota", "Honda", "Nissan"),
-  stringsAsFactors = FALSE
+  Name = c("Toyota", "Honda", "Nissan")
 )
 start_date <- "2025-01-01"
 end_date <- "2025-06-30"
@@ -66,7 +67,7 @@ fetch <- function(endpoint, params) {
     if (is.null(cursor) || !nzchar(cursor)) break
     params$pagination_key <- cursor
   }
-  do.call(rbind, pages)
+  bind_rows(pages)
 }
 
 # 銘柄名・業種と、日次株価を順に取得します。
@@ -78,78 +79,63 @@ for (i in seq_len(nrow(companies))) {
                           list(code = code, from = start_date, to = end_date))
   message(companies$Name[i], ": ", nrow(price_list[[i]]), " rows")
 }
-company_check <- do.call(rbind, master_list)
-company_check <- company_check[, c("Code", "CoName", "S33Nm")]
+company_check <- bind_rows(master_list) |> select(Code, CoName, S33Nm)
 if (!all(company_check$S33Nm == "輸送用機器")) {
   stop("銘柄一覧の業種を確認できます。", call. = FALSE)
 }
-print(company_check, row.names = FALSE)
-auto_prices <- do.call(rbind, price_list)
-auto_prices <- auto_prices[, c("Date", "Code", "C", "AdjC", "Vo")]
-auto_prices$Date <- as.Date(auto_prices$Date)
-auto_prices$Code <- as.character(auto_prices$Code)
-auto_prices <- auto_prices[order(auto_prices$Code, auto_prices$Date), ]
-stopifnot(!anyDuplicated(auto_prices[, c("Date", "Code")]))
+print(company_check)
+auto_prices <- bind_rows(price_list) |>
+  select(Date, Code, C, AdjC, Vo) |>
+  mutate(Date = as.Date(Date), Code = as.character(Code)) |>
+  arrange(Code, Date)
+stopifnot(nrow(distinct(auto_prices, Code, Date)) == nrow(auto_prices))
 
-# 3社すべてに価格がある共通の日付を、横に並べた表にします。
-wide <- reshape(auto_prices[, c("Date", "Code", "AdjC")],
-                idvar = "Date", timevar = "Code", direction = "wide")
-wide <- wide[order(wide$Date), ]
-price_columns <- paste0("AdjC.", companies$Code)
-wide <- wide[complete.cases(wide[, price_columns]), ]
-if (!nrow(wide)) stop("3社共通の価格がありません。", call. = FALSE)
-auto_dates <- wide$Date
-auto_close <- as.matrix(wide[, price_columns])
-colnames(auto_close) <- companies$Name
-if (any(auto_close <= 0)) stop("価格が0以下の行があります。", call. = FALSE)
+# 1銘柄・1日の表で、3社の調整済み終値がそろう日を残します。
+common <- auto_prices |>
+  inner_join(companies, by = "Code") |>
+  drop_na(AdjC) |>
+  group_by(Date) |>
+  filter(n() == nrow(companies)) |>
+  ungroup() |>
+  arrange(Date, Code)
+if (!nrow(common)) stop("3社共通の価格がありません。", call. = FALSE)
+if (any(common$AdjC <= 0)) stop("価格が0以下の行があります。", call. = FALSE)
 
-# 各社の最初の価格で割り、初日を100にそろえます。
-auto_index <- sweep(auto_close, 2, auto_close[1, ], "/") * 100
-colors <- c("#2266AA", "#CC5533", "#228866")
+indexed <- common |>
+  group_by(Code) |>
+  mutate(Index = 100 * AdjC / first(AdjC)) |>
+  ungroup()
 
-# 円建てと初日=100の2枚を、同じ色で描きます。
-draw_comparison <- function(values, title, ylab, baseline = NULL) {
-  par(mar = c(4.8, 4.8, 3.8, 1.4), las = 1)
-  plot(auto_dates, values[, 1], type = "n", ylim = range(values),
-       xlab = "Date", ylab = ylab, main = title)
-  grid(col = "#E3E7EC")
-  if (!is.null(baseline)) abline(h = baseline, col = "#888888", lty = 2)
-  for (i in seq_len(ncol(values))) {
-    lines(auto_dates, values[, i], col = colors[i], lwd = 2)
-  }
-  legend("bottomleft", legend = companies$Name, col = colors, lty = 1,
-         lwd = 2, bty = "n", horiz = TRUE)
-  mtext("Source: J-Quants API V2 | Adjusted close | Jan-Jun 2025",
-        side = 1, line = 3.5, cex = 0.75)
-}
+colors <- c(Toyota = "#2266AA", Honda = "#CC5533", Nissan = "#228866")
+p_close <- ggplot(indexed, aes(x = Date, y = AdjC, color = Name)) +
+  geom_line(linewidth = 0.8) +
+  scale_color_manual(values = colors, breaks = companies$Name) +
+  labs(title = "Japanese automakers: adjusted closing prices",
+       x = "Date", y = "Adjusted close (JPY/share)", color = "Company",
+       caption = "Source: J-Quants API V2 | Adjusted close | Jan-Jun 2025") +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+p_index <- p_close + aes(y = Index) +
+  geom_hline(yintercept = 100, linetype = "dashed", color = "grey60") +
+  labs(title = "Japanese automakers: price performance",
+       y = "Index (first common trading day = 100)")
+ggsave(file.path(out_dir, "jquants_auto_close.png"), p_close,
+       width = 9, height = 5, dpi = 150, bg = "white")
+ggsave(file.path(out_dir, "jquants_auto_index.png"), p_index,
+       width = 9, height = 5, dpi = 150, bg = "white")
+if (interactive()) print(p_index)
 
-png(file.path(out_dir, "jquants_auto_close.png"), width = 1400, height = 800, res = 150)
-draw_comparison(auto_close, "Japanese automakers: adjusted closing prices",
-                "Adjusted close (JPY/share)")
-invisible(dev.off())
-png(file.path(out_dir, "jquants_auto_index.png"), width = 1400, height = 800, res = 150)
-draw_comparison(auto_index, "Japanese automakers: price performance",
-                "Index (first common trading day = 100)", baseline = 100)
-invisible(dev.off())
-if (interactive()) {
-  draw_comparison(auto_index, "Japanese automakers: price performance",
-                  "Index (first common trading day = 100)", baseline = 100)
-}
-
-# 元の株価は手元のoutput/に保存します。
-write.csv(auto_prices, file.path(out_dir, "jquants_auto_prices.csv"), row.names = FALSE)
-write.csv(company_check, file.path(out_dir, "jquants_auto_companies.csv"), row.names = FALSE)
-comparison <- data.frame(
-  Name = companies$Name,
-  Code = companies$Code,
-  start_date = min(auto_dates),
-  end_date = max(auto_dates),
-  common_days = length(auto_dates),
-  start_close = as.numeric(auto_close[1, ]),
-  end_close = as.numeric(auto_close[nrow(auto_close), ]),
-  end_index = as.numeric(auto_index[nrow(auto_index), ]),
-  change_pct = as.numeric(auto_index[nrow(auto_index), ] - 100)
-)
-write.csv(comparison, file.path(out_dir, "jquants_auto_comparison.csv"), row.names = FALSE)
-print(comparison, row.names = FALSE)
+write_csv(auto_prices, file.path(out_dir, "jquants_auto_prices.csv"))
+write_csv(company_check, file.path(out_dir, "jquants_auto_companies.csv"))
+summary_by_code <- indexed |>
+  group_by(Code) |>
+  summarise(start_date = first(Date), end_date = last(Date), common_days = n(),
+            start_close = first(AdjC), end_close = last(AdjC),
+            end_index = last(Index), change_pct = end_index - 100,
+            .groups = "drop")
+comparison <- companies |>
+  left_join(summary_by_code, by = "Code") |>
+  relocate(Name, Code)
+write_csv(comparison, file.path(out_dir, "jquants_auto_comparison.csv"))
+print(comparison)
 message("2枚の図と確認用の表をoutput/に保存しました。")

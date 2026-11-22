@@ -13,6 +13,7 @@ date: "金融論"
 - Rの基本文法：代入、vector、型、繰り返し、条件分岐、関数
 - 仮想の株価CSVを読み込み、行数・列・欠損を確かめる
 - 行と列を選び、変数を作り、群ごとに集計する
+- 日次の株価と月次の売上高を、銘柄コードと年月で結合する
 - 数に見える文字列を変換し、前日からの収益率を計算する
 - 手計算との照合と、確認表の保存
 - ggplot2で株価の折れ線と、初日を100にそろえた比較図を描く
@@ -67,7 +68,7 @@ VS Codeをもとに、RとPythonでのデータ分析向けに作られたアプ
 
 ## 作業フォルダと教材
 
-`金融論` フォルダの中に、今回の作業用フォルダ `Lecture11` を作ります。配布資料の `workbook/` の中から、次のファイルと株価CSVを `Lecture11` にコピーします。
+`金融論` フォルダの中に、今回の作業用フォルダ `Lecture11` を作ります。配布資料の `workbook/` の中から、次のファイルと `data/` フォルダを `Lecture11` にコピーします。
 
 ```text
 金融論/
@@ -78,9 +79,11 @@ VS Codeをもとに、RとPythonでのデータ分析向けに作られたアプ
     ├── 02_base_r_and_tidyverse.R
     ├── 03_jquants_auto.R
     ├── 04_ggplot_prices.R
+    ├── 05_merge_daily_monthly.R
     └── data/
         ├── prices.csv
-        └── prices_short.csv
+        ├── prices_short.csv
+        └── monthly_sales.csv
 ```
 
 `prices.csv` と `prices_short.csv` は、第6回で使った仮想の株価データです。基本演習は手元のCSVで進められます。実行結果は `Lecture11/output/` に保存されます。
@@ -459,7 +462,8 @@ pandasとtidyverseの操作は、次のように対応します。
 | 行を絞る | `df[df["A"] == 1]` | `filter(A == 1)` |
 | 列を作る | `df.assign(C = ...)` | `mutate(C = ...)` |
 | 群ごとに集計する | `df.groupby("A").agg(...)` | `group_by(A)` と `summarise(...)` |
-| 欠損を数える | `df.isna().sum()` | `colSums(is.na(df))` |
+| 左側の全行を残して結合する | `df.merge(other, on=keys, how="left")` | `left_join(df, other, by = keys)` |
+| 欠損を数える | `df.isna().sum()` | `summarise(across(everything(), ~ sum(is.na(.x))))` |
 
 ## 数に見える文字列を直す
 
@@ -471,9 +475,9 @@ short <- read_csv(
   col_types = cols(Date = col_date(), Code = col_character(),
                    C = col_character())
 )
-class(short$C)   # "character"
+short |> pull(C) |> class()   # "character"
 short <- short |> mutate(C = parse_number(C))
-class(short$C)   # "numeric"
+short |> pull(C) |> class()   # "numeric"
 short |> select(Date, Code, C)
 ```
 
@@ -482,8 +486,7 @@ short |> select(Date, Code, C)
 ## 銘柄と日付を確かめる
 
 ```r
-n_distinct(prices$Code)   # 3
-n_distinct(prices$Date)   # 488
+prices |> summarise(codes = n_distinct(Code), dates = n_distinct(Date))
 prices |> count(Code)
 ```
 
@@ -523,11 +526,99 @@ nrow(auto_a)   # 488
 ## 欠損と0
 
 ```r
-colSums(is.na(prices1))
+missing_counts <- prices1 |>
+  summarise(across(everything(), ~ sum(is.na(.x))))
+missing_counts
 prices1 |> filter(is.na(C))
 ```
 
-`C` と `AdjC` に欠損が1つずつあります。同じ行にある、2024年8月5日のRetail Cの値です。この日は売買が成立せず、終値は `NA`、出来高は0です。終値がないことと、取引された株数が0であることを、それぞれ別の列で表しています。
+`across(everything(), ...)` で各列に同じ計算を適用します。`sum(is.na(.x))` はその列の欠損数です。`C` と `AdjC` に欠損が1つずつあります。同じ行にある、2024年8月5日のRetail Cの値です。この日は売買が成立せず、終値は `NA`、出来高は0です。終値がないことと、取引された株数が0であることを、それぞれ別の列で表しています。
+
+# left_joinで日次株価に月次売上高を付ける {#merge-daily-monthly}
+
+株価表では、1行が「1社の1日」です。別の表にある月次売上高は、1行が「1社の1か月」です。例えばRetail Cの8月1日と8月5日の株価には、どちらにもRetail Cの8月の売上高が対応します。この対応を作るために、日付から年月を取り出し、銘柄コードと年月の両方が一致する行を探します。
+
+## 日次表と月次表を用意する
+
+株価表から2社の3日分を選びます。`format(Date, "%Y-%m")` は、8月1日も8月5日も同じ文字列 `"2024-08"` にします。
+
+```r
+dates <- as.Date(c("2024-08-01", "2024-08-05", "2024-09-02"))
+daily <- prices |>
+  filter(Code %in% c("01110", "03330"), Date %in% dates) |>
+  select(Code, Date, C) |>
+  mutate(Month = format(Date, "%Y-%m"))
+```
+
+月次表には演習用の架空の売上高が入っています。8月はAuto Aが1,200百万円、Retail Cが850百万円です。9月はRetail Cの行がありますが、売上高は欠損です。Auto Aの9月の行はありません。[月次売上高のCSV](workbook/data/monthly_sales.csv)
+
+```r
+monthly <- read_csv("data/monthly_sales.csv",
+                    col_types = cols(Code = col_character(), Month = col_character(),
+                                     Sales_million_yen = col_double())) |>
+  mutate(monthly_row = TRUE)
+```
+
+`Code` を文字列で読むと、`"01110"` の先頭の0が残ります。`monthly_row` は、月次表に行があったことを結合後に確認するための目印です。
+
+## 株価の6行を残して結合する
+
+```r
+keys <- c("Code", "Month")
+stopifnot(nrow(distinct(monthly, Code, Month)) == nrow(monthly))
+joined <- daily |>
+  left_join(monthly, by = keys) |>
+  arrange(Date, Code)
+```
+
+`by` には照合に使う列を指定します。年月だけで照合すると、8月のAuto Aの株価にはRetail Cの売上高まで対応してしまいます。月次表に同じ銘柄・年月が2行あれば、対応する株価の行も2行に増えます。`distinct(monthly, Code, Month)` の行数が元の月次表と同じなら、各組は1行ずつです。
+
+### 結合前の日次株価表 `daily`
+
+| 日付 | 銘柄コード | 年月 | 終値（円） |
+|---|---|---|---:|
+| 2024-08-01 | 01110 | 2024-08 | 2,454 |
+| 2024-08-01 | 03330 | 2024-08 | 3,872 |
+| 2024-08-05 | 01110 | 2024-08 | 2,467 |
+| 2024-08-05 | 03330 | 2024-08 | NA |
+| 2024-09-02 | 01110 | 2024-09 | 2,829 |
+| 2024-09-02 | 03330 | 2024-09 | 4,028 |
+
+### 結合前の月次売上表 `monthly`
+
+| 銘柄コード | 年月 | 月次売上高（百万円） | monthly_row |
+|---|---|---:|---|
+| 01110 | 2024-08 | 1,200 | TRUE |
+| 03330 | 2024-08 | 850 | TRUE |
+| 03330 | 2024-09 | NA | TRUE |
+
+日次表で `03330` と `2024-08` が並ぶのは、8月1日と8月5日の2行です。月次表で同じ組が並ぶのは2行目だけです。この1行の売上高850百万円が、日次表の両方の日に付きます。
+
+### 結合後の表 `joined`
+
+`left_join()` で左側の日次表の6行をすべて残し、対応する月次表の2列を右に加えた結果です。
+
+| 日付 | 銘柄コード | 年月 | 終値（円） | 月次売上高（百万円） | monthly_row |
+|---|---|---|---:|---:|---|
+| 2024-08-01 | 01110 | 2024-08 | 2,454 | 1,200 | TRUE |
+| 2024-08-01 | 03330 | 2024-08 | 3,872 | 850 | TRUE |
+| 2024-08-05 | 01110 | 2024-08 | 2,467 | 1,200 | TRUE |
+| 2024-08-05 | 03330 | 2024-08 | NA | 850 | TRUE |
+| 2024-09-02 | 01110 | 2024-09 | 2,829 | NA | NA |
+| 2024-09-02 | 03330 | 2024-09 | 4,028 | NA | TRUE |
+
+8月5日のRetail Cでは、元の日次表で欠損していた終値がそのまま残っています。8月1日と8月5日の850百万円を足すと、同じ月の売上を二重に数えてしまいます。
+
+9月2日は両社とも売上高が `NA` です。Auto Aは `monthly_row` も `NA` なので、対応する月次の行がなかったと分かります。Retail Cは `TRUE` なので、月次の行は見つかり、そこに記録された売上高が欠損していたと分かります。
+
+両方の表に同じ銘柄・年月がある日だけを比べたいときは、`inner_join()` を使います。
+
+```r
+matched <- daily |> inner_join(monthly, by = keys)
+nrow(matched)   # 5
+```
+
+日次表の6行のうち、5行が残ります。外れるのはAuto Aの9月2日だけです。Retail Cの9月2日は、売上高が欠損でもキーが一致するので残ります。base Rでは、先ほどの左結合を `merge(daily, monthly, by = keys, all.x = TRUE)` と書けます。[6行と5行を比べるRスクリプト](workbook/05_merge_daily_monthly.R)
 
 # 列を作る
 
@@ -636,7 +727,7 @@ CSVからAuto Aの同じ3日分を取り出し、最初に作った表 `d` と�
 three_days <- auto_a |>
   filter(Date >= as.Date("2024-08-01"), Date <= as.Date("2024-08-05"))
 three_days |> select(Date, C)
-mean(three_days$C)   # 2471
+three_days |> summarise(mean_close = mean(C))   # 2471
 ```
 
 日付と終値は、比較に使った表 `d` の3行と一致します。CSVから計算した平均も同じ2,471円になります。
@@ -880,17 +971,20 @@ source("03_jquants_auto.R")
 
 6月30日の指数は、トヨタが82.8、ホンダが88.3、日産が73.7です。この期間は3社とも初日の100を下回り、下落率が最も大きいのは日産です。
 
-線を描く部分では、R本体の `plot()` と `lines()` を使います。`plot()` でトヨタの線と座標軸を描き、`lines()` でホンダと日産の線を加えています。
+株価表に銘柄コードで会社名を付け、3社の調整済み終値がそろう日を残します。日付順に並べた表 `common` で銘柄ごとに `first(AdjC)` を取ると、3社とも同じ取引日を100として比較できます。
 
 ```r
-plot(auto_dates, auto_index[, "Toyota"], type = "l",
-     ylim = range(auto_index), col = "#2266AA", lwd = 2,
-     xlab = "Date", ylab = "Index (first day = 100)")
-lines(auto_dates, auto_index[, "Honda"], col = "#CC5533", lwd = 2)
-lines(auto_dates, auto_index[, "Nissan"], col = "#228866", lwd = 2)
-legend("bottomleft", legend = c("Toyota", "Honda", "Nissan"),
-       col = c("#2266AA", "#CC5533", "#228866"), lty = 1, lwd = 2)
+indexed <- common |>
+  group_by(Code) |>
+  mutate(Index = 100 * AdjC / first(AdjC)) |>
+  ungroup()
+
+ggplot(indexed, aes(x = Date, y = Index, color = Name)) +
+  geom_line() +
+  geom_hline(yintercept = 100, linetype = "dashed")
 ```
+
+`color = Name` で各社の線を色分けし、`geom_hline()` で初日の水準に横線を引きます。
 
 同じ期間でも、株価の水準と、出発点からの変化率では見える関係が変わります。1枚目は円での水準、2枚目は初日からの値動きを比較する図です。
 
@@ -899,6 +993,7 @@ legend("bottomleft", legend = c("Toyota", "Honda", "Nissan"),
 - base Rとtidyverseは同じRの中で組み合わせて使えます。
 - 株価CSVの1行は1銘柄の1日です。銘柄コードは文字列、日付は日付の型で読みます。
 - `select()`、`filter()`、`mutate()` で表を整え、`group_by()` と `summarise()` で銘柄別に集計します。
+- `left_join()` は左の表の全行を残し、`inner_join()` は両方の表にキーがある行を残します。
 - 欠損を除くと、平均に使う日数も変わります。行数と価格のある日数を一緒に確かめます。
 
 # 補論　CodexでVS Codeを操作する
