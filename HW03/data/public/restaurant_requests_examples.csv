@@ -1,0 +1,11 @@
+都道府県,対象区域,開始日,終了日,店舗条件,要請,営業開始下限,営業終了上限,酒類の提供,根拠URL
+東京都,23区・八王子市・立川市・武蔵野市・府中市・調布市・町田市,2021-04-12,2021-04-24,従前20時～翌5時に営業した対象飲食店,時短,05:00,20:00,11:00～19:00,https://www.spt.metro.tokyo.lg.jp/tosei/hodohappyo/press/2021/04/23/documents/press0423-39-01b.pdf
+東京都,上記23区・6市以外,2021-04-12,2021-04-24,従前21時～翌5時に営業した対象飲食店,時短,05:00,21:00,11:00～20:00,https://www.spt.metro.tokyo.lg.jp/tosei/hodohappyo/press/2021/04/23/documents/press0423-39-01b.pdf
+東京都,都内全域,2021-04-25,2021-05-11,酒類又はカラオケ設備の提供を続ける対象飲食店,休業,,,,https://www.spt.metro.tokyo.lg.jp/tosei/hodohappyo/press/2021/04/23/documents/press0423-39-01b.pdf
+東京都,都内全域,2021-04-25,2021-05-11,酒類・カラオケの提供を行わず従前20時～翌5時に営業した対象飲食店,時短,05:00,20:00,提供なし,https://www.spt.metro.tokyo.lg.jp/tosei/hodohappyo/press/2021/04/23/documents/press0423-39-01b.pdf
+宮城県,仙台市,2021-04-05,2021-05-11,対象飲食店,時短,05:00,20:00,11:00～19:00,https://www.pref.miyagi.jp/documents/679/855195_1.pdf
+宮城県,仙台市以外,2021-04-05,2021-05-11,接待を伴う又は酒類を提供する飲食店,時短,05:00,21:00,資料の当該欄に記載なし,https://www.pref.miyagi.jp/documents/679/855195_1.pdf
+宮城県,仙台市,2021-09-13,2021-09-30,非認証の対象飲食店,時短,05:00,20:00,終日停止,https://www.city.sendai.jp/kikikanri/kinkyu/documents/0929shiryo2.pdf
+宮城県,仙台市,2021-09-13,2021-09-30,認証を受けた対象飲食店,時短,05:00,20:00,11:00～19:00,https://www.city.sendai.jp/kikikanri/kinkyu/documents/0929shiryo2.pdf
+宮城県,仙台市以外,2021-09-13,2021-09-30,非認証の対象飲食店,時短,05:00,20:00,11:00～19:00,https://www.city.sendai.jp/kikikanri/kinkyu/documents/0929shiryo2.pdf
+宮城県,仙台市以外,2021-09-13,2021-09-30,認証を受けた飲食店,当該時短の対象外,,,当該要請の対象外,https://www.city.sendai.jp/kikikanri/kinkyu/documents/0929shiryo2.pdf
