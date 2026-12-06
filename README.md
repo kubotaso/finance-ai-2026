@@ -6,19 +6,20 @@
 
 | フォルダ | 回 | 内容 |
 |---|---|---|
-| `lecture01` | 第1回 | 金融論：AIを「部下」として使う（スライド、AIが作成した論文例） |
-| `HW01` | 第2回・課題1 | Codex & VS code入門。動画：[Mac版](https://youtu.be/WBNtSK9K48w)、[Windows版](https://youtu.be/NrwnH4Avhnc) |
-| `HW02` | 課題2 | 決算発表・業績予想修正前後の株価比較 |
-| `lecture03` | 第3回 | PCの作業場所を理解し、Codexで編集する |
-| `lecture04` | 第4回 | Markdownで原稿を組み立て、Word・PDF・slideへ変換する |
-| `lecture05` | 第5回 | Python I：Jupyter、基本文法と現在価値 |
-| `lecture06` | 第6回 | Python II：CSV、pandas、plot |
-| `lecture07` | 第7回 | 株式市場・株価の決まり方とJ-Quants |
-| `lecture08` | 第8回 | J-Quantsで決算を取得し、財務三表を読む |
-| `lecture09` | 第9回 | 決算と株価から企業を比較する：ROE・PER・PBR |
-| `lecture10` | 第10回 | マクロ時系列・FRED・新聞記事検索・日銀API |
-| `lecture11` | 第11回 | R入門：株価CSVの集計・作図・API接続 |
-| `lecture12` | 第12回 | 企業金融とゾンビ企業・企業支援の政策評価 |
+| [`lecture01`](lecture01/) | 第1回 | 金融論：AIを「部下」として使う（スライド、AIが作成した論文例） |
+| [`HW01`](HW01/) | 第2回・課題1 | Codex & VS code入門。動画：[Mac版](https://youtu.be/WBNtSK9K48w)、[Windows版](https://youtu.be/NrwnH4Avhnc) |
+| [`HW02`](HW02/) | 課題2 | 決算発表・業績予想修正前後の株価比較 |
+| [`lecture03`](lecture03/) | 第3回 | PCの作業場所を理解し、Codexで編集する |
+| [`lecture04`](lecture04/) | 第4回 | Markdownで原稿を組み立て、Word・PDF・slideへ変換する |
+| [`lecture05`](lecture05/) | 第5回 | Python I：Jupyter、基本文法と現在価値 |
+| [`lecture06`](lecture06/) | 第6回 | Python II：CSV、pandas、plot |
+| [`lecture07`](lecture07/) | 第7回 | 株式市場・株価の決まり方とJ-Quants |
+| [`lecture08`](lecture08/) | 第8回 | J-Quantsで決算を取得し、財務三表を読む |
+| [`lecture09`](lecture09/) | 第9回 | 決算と株価から企業を比較する：ROE・PER・PBR |
+| [`lecture10`](lecture10/) | 第10回 | マクロ時系列・FRED・新聞記事検索・日銀API |
+| [`lecture11`](lecture11/) | 第11回 | R入門：株価CSVの集計・作図・API接続 |
+| [`lecture12`](lecture12/) | 第12回 | 企業金融とゾンビ企業・企業支援の政策評価 |
+| [`HW03`](HW03/) | 課題3 | 架空の企業4万社の記録で、コロナ禍の四つの支援策の効果と、申請の不正を調べる |
 
 講義内容は、今後随時更新されます。第2回はon-demand videoの回になります。
 
