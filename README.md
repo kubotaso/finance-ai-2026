@@ -9,6 +9,7 @@
 | [`lecture01`](lecture01/) | 第1回 | 金融論：AIを「部下」として使う（スライド、AIが作成した論文例） |
 | [`HW01`](HW01/) | 第2回・課題1 | Codex & VS code入門。動画：[Mac版](https://youtu.be/WBNtSK9K48w)、[Windows版](https://youtu.be/NrwnH4Avhnc) |
 | [`HW02`](HW02/) | 課題2 | 決算発表・業績予想修正前後の株価比較 |
+| [`HW03`](HW03/) | 課題3 | 架空データで、企業支援策の政策効果検証と不正受給調査 |
 | [`lecture03`](lecture03/) | 第3回 | PCの作業場所を理解し、Codexで編集する |
 | [`lecture04`](lecture04/) | 第4回 | Markdownで原稿を組み立て、Word・PDF・slideへ変換する |
 | [`lecture05`](lecture05/) | 第5回 | Python I：Jupyter、基本文法と現在価値 |
@@ -19,7 +20,6 @@
 | [`lecture10`](lecture10/) | 第10回 | マクロ時系列・FRED・新聞記事検索・日銀API |
 | [`lecture11`](lecture11/) | 第11回 | R入門：株価CSVの集計・作図・API接続 |
 | [`lecture12`](lecture12/) | 第12回 | 企業金融とゾンビ企業・企業支援の政策評価 |
-| [`HW03`](HW03/) | 課題3 | 架空の企業4万社の記録で、コロナ禍の四つの支援策の効果と、申請の不正を調べる |
 
 講義内容は、今後随時更新されます。第2回はon-demand videoの回になります。
 
