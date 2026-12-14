@@ -20,12 +20,15 @@
 | [`lecture10`](lecture10/) | 第10回 | マクロ時系列・FRED・新聞記事検索・日銀API |
 | [`lecture11`](lecture11/) | 第11回 | R入門：株価CSVの集計・作図・API接続 |
 | [`lecture12`](lecture12/) | 第12回 | 企業金融とゾンビ企業・企業支援の政策評価 |
+| [`lecture13`](lecture13/) | 第13回 | データ入門・売上の集計と政策評価（DID・RDD） |
 
 講義内容は、今後随時更新されます。第2回はon-demand videoの回になります。
 
 ## 使い方
 
 各回の本文は `lectureNN.pdf` です。第3回以降は、同じ内容のMarkdown（`lectureNN.md`）も置いてあり、GitHub上でそのまま読めます。`workbook` フォルダには、授業で動かすnotebook（`.ipynb`）とPython script（`.py`）、そのデータが入っています。第11回にはR Markdown（`.Rmd`）、R script（`.R`）、仮想の株価CSVがあります。
+
+第13回の実習では、[sales.csv](lecture13/example/sales.csv) と [data_intro.R](lecture13/example/data_intro.R) を同じフォルダに置いて使います。
 
 まとめてダウンロードしたい場合は、このページの「Code」から「Download ZIP」を選びます。
 
