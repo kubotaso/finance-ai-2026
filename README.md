@@ -32,7 +32,7 @@
 
 第13回の実習では、[sales.csv](lecture13/example/sales.csv) と [data_intro.R](lecture13/example/data_intro.R) を同じフォルダに置いて使います。
 
-第14回の[入門編](lecture14/lecture14.md)では、e-StatのAPIで完全失業率を取得します。[発展編](lecture14/lecture14_advanced.md)の全33図は、[付属のRコードとデータ](lecture14/example/estat_advanced/README.md)を使ってオフラインでも再現できます。
+第14回の[入門編](lecture14/lecture14.md)では、e-StatのAPIで完全失業率を取得し、日本と海外のGISデータの入手先も紹介します。[発展編](lecture14/lecture14_advanced.md)の全33図は、[付属のRコードとデータ](lecture14/example/estat_advanced/README.md)を使ってオフラインでも再現できます。
 
 まとめてダウンロードしたい場合は、このページの「Code」から「Download ZIP」を選びます。
 
