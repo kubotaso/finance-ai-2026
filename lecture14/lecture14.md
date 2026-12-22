@@ -256,31 +256,6 @@ estat_labour_simple.Rをもとに、男女別の完全失業率を年齢階級�
 CSVとPNGで保存して。
 ```
 
-# 10. GISデータの入手先
-
-地域別の統計は、同じ地域の境界データと結ぶと地図にできます。第15回では、国土数値情報の行政区域を使って都道府県別の預貸率を色分けし、地価公示の地点を宮城県の地図に重ねます。
-
-e-Statで町丁別の人口を地図にする場合は、同じ調査年の統計表と境界を取得し、小地域のコードで結びます。メッシュ別なら、区画の大きさをそろえてメッシュコードで結びます。
-
-## 10.1 日本のデータ
-
-| 入手先 | 取得できるデータ | 作図例 |
-|---|---|---|
-| [e-Stat 統計GIS](https://www.e-stat.go.jp/gis/statmap-search) | 国勢調査の小地域（町丁・字等）と地域メッシュの統計・境界 | 仙台市の町丁別に65歳以上の人口割合を色分けする |
-| [国土数値情報 行政区域（N03）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2025.html) | 都道府県・市区町村の境界 | 都道府県別に預貸率を色分けする |
-| [国土数値情報 地価公示（L01）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-L01-2026.html) | 標準地の位置と地価（円／㎡） | 宮城県の地価を地点ごとに表示する |
-
-## 10.2 世界・海外地域のデータ
-
-| 入手先 | 取得できるデータ | 作図例 |
-|---|---|---|
-| [Natural Earth](https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-countries/) | 世界地図向けに簡略化した国・地域の境界 | 国別のGDP成長率を世界地図にする |
-| [geoBoundaries](https://www.geoboundaries.org/api) | 国ごとの州・県などの行政境界 | 一つの国内で州別の人口増加率を比べる |
-| [Eurostat GISCO](https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units/territorial-units-statistics) | 欧州の統計地域（NUTS）の境界 | NUTS 2地域別の1人当たりGDPを色分けする |
-| [WorldPop](https://hub.worldpop.org/project/categories?id=3) | 格子ごとの推計人口（国別100m・1km、世界1kmなど） | 二つの都市の人口分布を同じ解像度で比べる |
-
-欧州の地域別GDPを描く場合は、[Eurostatの地域別GDP表](https://ec.europa.eu/eurostat/databrowser/view/nama_10r_2gdp/default/table)が採用するNUTSの版を確認し、同じ版のGISCOの境界とNUTSコードで結びます。境界や地点のデータはRの `sf`、WorldPopのような格子データは `terra` で読み込めます。
-
 # 参照先
 
 - [総務省統計局：調査統計・業務統計・加工統計](https://www.stat.go.jp/naruhodo/7_shurui/chousatoukei.html)
