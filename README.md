@@ -23,7 +23,7 @@
 | [`lecture13`](lecture13/) | 第13回 | データ入門・売上の集計と政策評価（DID・RDD） |
 | [`lecture14`](lecture14/) | 第14回 | Rで読むe-Statの政府統計（入門編・発展編） |
 | [`Lecture15`](Lecture15/) | 第15回 | Rで地図データを扱う |
-| [`lecture16`](lecture16/) | 第16回 | 個票統計とは何か。国勢調査・ATUS・PSIDで夫婦の就業と家事時間を調べる |
+| [`lecture16`](lecture16/) | 第16回 | 個票統計。国勢調査・ATUS・PSIDで夫婦の分析 |
 
 講義内容は、今後随時更新されます。第2回はon-demand videoの回になります。
 
