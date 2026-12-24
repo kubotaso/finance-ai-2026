@@ -1,0 +1,44 @@
+activity,label,group
+020101,Interior cleaning,掃除
+020102,Laundry,洗濯・裁縫
+020103,"Sewing, repairing, and maintaining textiles",洗濯・裁縫
+020104,"Storing interior hh items, inc. food",その他の家事
+020199,"Housework, n.e.c.",その他の家事
+020201,Food and drink preparation,料理・後片付け
+020202,Food presentation,料理・後片付け
+020203,Kitchen and food clean-up,料理・後片付け
+020299,"Food and drink prep, serving and clean-up, n.e.c.",料理・後片付け
+020301,"Interior arrangement, decoration, and repairs",修理・手入れ
+020302,Building and repairing furniture,修理・手入れ
+020303,Heating and cooling,修理・手入れ
+020399,"Interior maintenance, repair, and decoration, n.e.c.",修理・手入れ
+020401,Exterior cleaning,掃除
+020402,"Exterior repair, improvements, and decoration",修理・手入れ
+020499,"Exterior maintenance, repair and decoration, n.e.c.",修理・手入れ
+020501,"Lawn, garden, and houseplant care",庭仕事
+020502,"Ponds, pools, and hot tubs",庭仕事
+020599,"Lawn and garden, n.e.c.",庭仕事
+020601,Care for animals and pets (not veterinary care),その他の家事
+020602,Care for animals and pets (not veterinary care) (2008+),その他の家事
+020603,"Walking, exercising, playing with animals (2008+)",その他の家事
+020699,"Pet and animal care, n.e.c.",その他の家事
+020701,Vehicle repair and maintenance (by self),修理・手入れ
+020799,"Vehicles, n.e.c.",修理・手入れ
+020801,"App, tool, toy set-up, repair, and maint (by self)",修理・手入れ
+020899,"Appliances and tools, n.e.c.",修理・手入れ
+020901,Financial management,その他の家事
+020902,Household and personal organization and planning,その他の家事
+020905,Home security,その他の家事
+020999,"Household management, n.e.c.",その他の家事
+029999,"Household activities, n.e.c.",その他の家事
+070101,Grocery shopping,買い物
+070102,Purchasing gas,買い物
+070103,Purchasing food (not groceries),買い物
+070104,"Shopping, except groceries, food and gas",買い物
+070105,Waiting associated with shopping,買い物
+070199,"Shopping, n.e.c.",買い物
+070201,Comparison shopping,買い物
+070299,"Researching purchases, n.e.c.",買い物
+070301,Security procedures rel. to consumer purchases,買い物
+070399,"Sec procedures rel. to cons purchases, n.e.c.",買い物
+079999,"Consumer purchases, n.e.c.",買い物

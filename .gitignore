@@ -28,3 +28,8 @@ venv/
 
 # Local editing copies of PDFs
 *_edit*.pdf
+
+# 第16回の実習で各自が取得する個票とAPIキー
+/lecture16/census/data/
+/lecture16/retirement_housework/data/
+ipums_api_key.txt

@@ -1,0 +1,93 @@
+{
+    "description": "Lecture 15. Housework by diary activity",
+    "dataStructure": {
+        "rectangular": {
+            "on": "A"
+        }
+    },
+    "dataFormat": "fixed_width",
+    "sampleMembers": {
+        "includeNonRespondents": false,
+        "includeHouseholdMembers": false
+    },
+    "samples": {
+        "at2003": {
+
+        },
+        "at2004": {
+
+        },
+        "at2005": {
+
+        },
+        "at2006": {
+
+        },
+        "at2007": {
+
+        },
+        "at2008": {
+
+        },
+        "at2009": {
+
+        },
+        "at2010": {
+
+        },
+        "at2011": {
+
+        },
+        "at2012": {
+
+        },
+        "at2013": {
+
+        },
+        "at2014": {
+
+        },
+        "at2015": {
+
+        },
+        "at2016": {
+
+        },
+        "at2017": {
+
+        },
+        "at2018": {
+
+        },
+        "at2019": {
+
+        },
+        "at2021": {
+
+        },
+        "at2022": {
+
+        },
+        "at2023": {
+
+        },
+        "at2024": {
+
+        },
+        "at2025": {
+
+        }
+    },
+    "variables": {
+        "ACTIVITY": {
+
+        },
+        "DURATION": {
+
+        }
+    },
+    "caseSelectWho": "individuals",
+    "collection": "atus",
+    "version": 2
+}
+

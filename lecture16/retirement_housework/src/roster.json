@@ -1,0 +1,114 @@
+{
+    "description": "Lecture 15. Married couples and CPS work status",
+    "dataStructure": {
+        "rectangular": {
+            "on": "P"
+        }
+    },
+    "dataFormat": "fixed_width",
+    "sampleMembers": {
+        "includeNonRespondents": false,
+        "includeHouseholdMembers": true
+    },
+    "samples": {
+        "at2003": {
+
+        },
+        "at2004": {
+
+        },
+        "at2005": {
+
+        },
+        "at2006": {
+
+        },
+        "at2007": {
+
+        },
+        "at2008": {
+
+        },
+        "at2009": {
+
+        },
+        "at2010": {
+
+        },
+        "at2011": {
+
+        },
+        "at2012": {
+
+        },
+        "at2013": {
+
+        },
+        "at2014": {
+
+        },
+        "at2015": {
+
+        },
+        "at2016": {
+
+        },
+        "at2017": {
+
+        },
+        "at2018": {
+
+        },
+        "at2019": {
+
+        },
+        "at2021": {
+
+        },
+        "at2022": {
+
+        },
+        "at2023": {
+
+        },
+        "at2024": {
+
+        },
+        "at2025": {
+
+        }
+    },
+    "variables": {
+        "AGE": {
+
+        },
+        "SEX": {
+
+        },
+        "EMPSTAT_CPS8": {
+
+        },
+        "RELATE": {
+
+        },
+        "DAY": {
+
+        },
+        "SPOUSEPRES": {
+
+        },
+        "EMPSTAT": {
+
+        },
+        "SPEMPSTAT": {
+
+        },
+        "WT06": {
+
+        }
+    },
+    "caseSelectWho": "individuals",
+    "collection": "atus",
+    "version": 2
+}
+

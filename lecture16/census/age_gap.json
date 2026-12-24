@@ -1,0 +1,63 @@
+{
+    "description": "Finance 15. Spousal age gaps and employment, 2011 censuses",
+    "dataStructure": {
+        "rectangular": {
+            "on": "P"
+        }
+    },
+    "dataFormat": "fixed_width",
+    "sampleMembers": {
+        "includeNonRespondents": false,
+        "includeHouseholdMembers": false
+    },
+    "samples": {
+        "ie2011a": {
+
+        },
+        "pt2011a": {
+
+        },
+        "hu2011a": {
+
+        }
+    },
+    "variables": {
+        "COUNTRY": {
+
+        },
+        "YEAR": {
+
+        },
+        "SAMPLE": {
+
+        },
+        "SERIAL": {
+
+        },
+        "PERNUM": {
+
+        },
+        "SPLOC": {
+
+        },
+        "AGE": {
+
+        },
+        "SEX": {
+
+        },
+        "MARST": {
+
+        },
+        "EMPSTAT": {
+
+        },
+        "PERWT": {
+
+        }
+    },
+    "caseSelectWho": "individuals",
+    "collection": "ipumsi",
+    "version": 2
+}
+

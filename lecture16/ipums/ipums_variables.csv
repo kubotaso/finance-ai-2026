@@ -1,0 +1,211 @@
+﻿コードブック,変数名,変数ラベル,開始桁,終了桁
+ipumsi_00092.xml,COUNTRY,Country,1,3
+ipumsi_00092.xml,YEAR,Year,4,7
+ipumsi_00092.xml,SAMPLE,IPUMS sample identifier,8,16
+ipumsi_00092.xml,SERIAL,Household serial number,17,28
+ipumsi_00092.xml,HHWT,Household weight,29,36
+ipumsi_00092.xml,PERNUM,Person number,37,40
+ipumsi_00092.xml,PERWT,Person weight,41,48
+ipumsi_00092.xml,RESIDENT,"Residence status: de facto, de jure",49,49
+ipumsi_00092.xml,SPLOC,Spouse's location in household,50,52
+ipumsi_00092.xml,AGE,Age,53,55
+ipumsi_00092.xml,SEX,Sex,56,56
+ipumsi_00092.xml,MARST,Marital status [general version],57,57
+ipumsi_00092.xml,MARSTD,Marital status [detailed version],58,60
+ipumsi_00092.xml,EMPSTAT,Activity status (employment status) [general version],61,61
+ipumsi_00092.xml,EMPSTATD,Activity status (employment status) [detailed version],62,64
+atus_00030.xml,YEAR,Survey year,1,5
+atus_00030.xml,CASEID,ATUS Case ID,6,19
+atus_00030.xml,SERIAL,Household serial number,20,26
+atus_00030.xml,STRATA,Scrambled pseudo primary sampling unit (PSU) collapsed stratum ,27,32
+atus_00030.xml,PERNUM,Person number (general),33,34
+atus_00030.xml,LINENO,Person line number,35,37
+atus_00030.xml,DAY,ATUS interview day of the week,38,39
+atus_00030.xml,WT06,"Person weight, 2006 methodology",40,56
+atus_00030.xml,WT20,"Person weight, 2020 methodology",57,71
+atus_00030.xml,AGE,Age,72,74
+atus_00030.xml,SEX,Sex,75,76
+atus_00030.xml,RELATE,Relationship to ATUS respondent ,77,79
+atus_00030.xml,EMPSTAT,Labor force status,80,81
+atus_00030.xml,EMPSTAT_CPS8,Labor force status (CPS),82,83
+atus_00030.xml,SPOUSEPRES,Spouse or unmarried partner in household,84,85
+atus_00030.xml,SPEMPSTAT,Employment status (spouse or partner),86,87
+atus_00031.xml,YEAR,Survey year,1,5
+atus_00031.xml,CASEID,ATUS Case ID,6,19
+atus_00031.xml,SERIAL,Household serial number,20,26
+atus_00031.xml,STRATA,Scrambled pseudo primary sampling unit (PSU) collapsed stratum ,27,32
+atus_00031.xml,PERNUM,Person number (general),33,34
+atus_00031.xml,LINENO,Person line number,35,37
+atus_00031.xml,WT06,"Person weight, 2006 methodology",38,54
+atus_00031.xml,WT20,"Person weight, 2020 methodology",55,69
+atus_00031.xml,ACTIVITY,Activity,70,75
+atus_00031.xml,DURATION,Duration of activity,76,79
+atus_00032.xml,YEAR,Survey year,1,5
+atus_00032.xml,CASEID,ATUS Case ID,6,19
+atus_00032.xml,SERIAL,Household serial number,20,26
+atus_00032.xml,STRATA,Scrambled pseudo primary sampling unit (PSU) collapsed stratum ,27,32
+atus_00032.xml,PERNUM,Person number (general),33,34
+atus_00032.xml,LINENO,Person line number,35,37
+atus_00032.xml,WT06,"Person weight, 2006 methodology",38,54
+atus_00032.xml,RWT06,"Replicate weight, 2006 methodology",55,55
+atus_00032.xml,WT20,"Person weight, 2020 methodology",56,70
+atus_00032.xml,RWT06_1,"Replicate weight 1, 2006 methodology",71,85
+atus_00032.xml,RWT06_2,"Replicate weight 2, 2006 methodology",86,100
+atus_00032.xml,RWT06_3,"Replicate weight 3, 2006 methodology",101,115
+atus_00032.xml,RWT06_4,"Replicate weight 4, 2006 methodology",116,130
+atus_00032.xml,RWT06_5,"Replicate weight 5, 2006 methodology",131,145
+atus_00032.xml,RWT06_6,"Replicate weight 6, 2006 methodology",146,160
+atus_00032.xml,RWT06_7,"Replicate weight 7, 2006 methodology",161,175
+atus_00032.xml,RWT06_8,"Replicate weight 8, 2006 methodology",176,190
+atus_00032.xml,RWT06_9,"Replicate weight 9, 2006 methodology",191,205
+atus_00032.xml,RWT06_10,"Replicate weight 10, 2006 methodology",206,220
+atus_00032.xml,RWT06_11,"Replicate weight 11, 2006 methodology",221,235
+atus_00032.xml,RWT06_12,"Replicate weight 12, 2006 methodology",236,250
+atus_00032.xml,RWT06_13,"Replicate weight 13, 2006 methodology",251,265
+atus_00032.xml,RWT06_14,"Replicate weight 14, 2006 methodology",266,280
+atus_00032.xml,RWT06_15,"Replicate weight 15, 2006 methodology",281,295
+atus_00032.xml,RWT06_16,"Replicate weight 16, 2006 methodology",296,310
+atus_00032.xml,RWT06_17,"Replicate weight 17, 2006 methodology",311,325
+atus_00032.xml,RWT06_18,"Replicate weight 18, 2006 methodology",326,340
+atus_00032.xml,RWT06_19,"Replicate weight 19, 2006 methodology",341,355
+atus_00032.xml,RWT06_20,"Replicate weight 20, 2006 methodology",356,370
+atus_00032.xml,RWT06_21,"Replicate weight 21, 2006 methodology",371,385
+atus_00032.xml,RWT06_22,"Replicate weight 22, 2006 methodology",386,400
+atus_00032.xml,RWT06_23,"Replicate weight 23, 2006 methodology",401,415
+atus_00032.xml,RWT06_24,"Replicate weight 24, 2006 methodology",416,430
+atus_00032.xml,RWT06_25,"Replicate weight 25, 2006 methodology",431,445
+atus_00032.xml,RWT06_26,"Replicate weight 26, 2006 methodology",446,460
+atus_00032.xml,RWT06_27,"Replicate weight 27, 2006 methodology",461,475
+atus_00032.xml,RWT06_28,"Replicate weight 28, 2006 methodology",476,490
+atus_00032.xml,RWT06_29,"Replicate weight 29, 2006 methodology",491,505
+atus_00032.xml,RWT06_30,"Replicate weight 30, 2006 methodology",506,520
+atus_00032.xml,RWT06_31,"Replicate weight 31, 2006 methodology",521,535
+atus_00032.xml,RWT06_32,"Replicate weight 32, 2006 methodology",536,550
+atus_00032.xml,RWT06_33,"Replicate weight 33, 2006 methodology",551,565
+atus_00032.xml,RWT06_34,"Replicate weight 34, 2006 methodology",566,580
+atus_00032.xml,RWT06_35,"Replicate weight 35, 2006 methodology",581,595
+atus_00032.xml,RWT06_36,"Replicate weight 36, 2006 methodology",596,610
+atus_00032.xml,RWT06_37,"Replicate weight 37, 2006 methodology",611,625
+atus_00032.xml,RWT06_38,"Replicate weight 38, 2006 methodology",626,640
+atus_00032.xml,RWT06_39,"Replicate weight 39, 2006 methodology",641,655
+atus_00032.xml,RWT06_40,"Replicate weight 40, 2006 methodology",656,670
+atus_00032.xml,RWT06_41,"Replicate weight 41, 2006 methodology",671,685
+atus_00032.xml,RWT06_42,"Replicate weight 42, 2006 methodology",686,700
+atus_00032.xml,RWT06_43,"Replicate weight 43, 2006 methodology",701,715
+atus_00032.xml,RWT06_44,"Replicate weight 44, 2006 methodology",716,730
+atus_00032.xml,RWT06_45,"Replicate weight 45, 2006 methodology",731,745
+atus_00032.xml,RWT06_46,"Replicate weight 46, 2006 methodology",746,760
+atus_00032.xml,RWT06_47,"Replicate weight 47, 2006 methodology",761,775
+atus_00032.xml,RWT06_48,"Replicate weight 48, 2006 methodology",776,790
+atus_00032.xml,RWT06_49,"Replicate weight 49, 2006 methodology",791,805
+atus_00032.xml,RWT06_50,"Replicate weight 50, 2006 methodology",806,820
+atus_00032.xml,RWT06_51,"Replicate weight 51, 2006 methodology",821,835
+atus_00032.xml,RWT06_52,"Replicate weight 52, 2006 methodology",836,850
+atus_00032.xml,RWT06_53,"Replicate weight 53, 2006 methodology",851,865
+atus_00032.xml,RWT06_54,"Replicate weight 54, 2006 methodology",866,880
+atus_00032.xml,RWT06_55,"Replicate weight 55, 2006 methodology",881,895
+atus_00032.xml,RWT06_56,"Replicate weight 56, 2006 methodology",896,910
+atus_00032.xml,RWT06_57,"Replicate weight 57, 2006 methodology",911,925
+atus_00032.xml,RWT06_58,"Replicate weight 58, 2006 methodology",926,940
+atus_00032.xml,RWT06_59,"Replicate weight 59, 2006 methodology",941,955
+atus_00032.xml,RWT06_60,"Replicate weight 60, 2006 methodology",956,970
+atus_00032.xml,RWT06_61,"Replicate weight 61, 2006 methodology",971,985
+atus_00032.xml,RWT06_62,"Replicate weight 62, 2006 methodology",986,1000
+atus_00032.xml,RWT06_63,"Replicate weight 63, 2006 methodology",1001,1015
+atus_00032.xml,RWT06_64,"Replicate weight 64, 2006 methodology",1016,1030
+atus_00032.xml,RWT06_65,"Replicate weight 65, 2006 methodology",1031,1045
+atus_00032.xml,RWT06_66,"Replicate weight 66, 2006 methodology",1046,1060
+atus_00032.xml,RWT06_67,"Replicate weight 67, 2006 methodology",1061,1075
+atus_00032.xml,RWT06_68,"Replicate weight 68, 2006 methodology",1076,1090
+atus_00032.xml,RWT06_69,"Replicate weight 69, 2006 methodology",1091,1105
+atus_00032.xml,RWT06_70,"Replicate weight 70, 2006 methodology",1106,1120
+atus_00032.xml,RWT06_71,"Replicate weight 71, 2006 methodology",1121,1135
+atus_00032.xml,RWT06_72,"Replicate weight 72, 2006 methodology",1136,1150
+atus_00032.xml,RWT06_73,"Replicate weight 73, 2006 methodology",1151,1165
+atus_00032.xml,RWT06_74,"Replicate weight 74, 2006 methodology",1166,1180
+atus_00032.xml,RWT06_75,"Replicate weight 75, 2006 methodology",1181,1195
+atus_00032.xml,RWT06_76,"Replicate weight 76, 2006 methodology",1196,1210
+atus_00032.xml,RWT06_77,"Replicate weight 77, 2006 methodology",1211,1225
+atus_00032.xml,RWT06_78,"Replicate weight 78, 2006 methodology",1226,1240
+atus_00032.xml,RWT06_79,"Replicate weight 79, 2006 methodology",1241,1255
+atus_00032.xml,RWT06_80,"Replicate weight 80, 2006 methodology",1256,1270
+atus_00032.xml,RWT06_81,"Replicate weight 81, 2006 methodology",1271,1285
+atus_00032.xml,RWT06_82,"Replicate weight 82, 2006 methodology",1286,1300
+atus_00032.xml,RWT06_83,"Replicate weight 83, 2006 methodology",1301,1315
+atus_00032.xml,RWT06_84,"Replicate weight 84, 2006 methodology",1316,1330
+atus_00032.xml,RWT06_85,"Replicate weight 85, 2006 methodology",1331,1345
+atus_00032.xml,RWT06_86,"Replicate weight 86, 2006 methodology",1346,1360
+atus_00032.xml,RWT06_87,"Replicate weight 87, 2006 methodology",1361,1375
+atus_00032.xml,RWT06_88,"Replicate weight 88, 2006 methodology",1376,1390
+atus_00032.xml,RWT06_89,"Replicate weight 89, 2006 methodology",1391,1405
+atus_00032.xml,RWT06_90,"Replicate weight 90, 2006 methodology",1406,1420
+atus_00032.xml,RWT06_91,"Replicate weight 91, 2006 methodology",1421,1435
+atus_00032.xml,RWT06_92,"Replicate weight 92, 2006 methodology",1436,1450
+atus_00032.xml,RWT06_93,"Replicate weight 93, 2006 methodology",1451,1465
+atus_00032.xml,RWT06_94,"Replicate weight 94, 2006 methodology",1466,1480
+atus_00032.xml,RWT06_95,"Replicate weight 95, 2006 methodology",1481,1495
+atus_00032.xml,RWT06_96,"Replicate weight 96, 2006 methodology",1496,1510
+atus_00032.xml,RWT06_97,"Replicate weight 97, 2006 methodology",1511,1525
+atus_00032.xml,RWT06_98,"Replicate weight 98, 2006 methodology",1526,1540
+atus_00032.xml,RWT06_99,"Replicate weight 99, 2006 methodology",1541,1555
+atus_00032.xml,RWT06_100,"Replicate weight 100, 2006 methodology",1556,1570
+atus_00032.xml,RWT06_101,"Replicate weight 101, 2006 methodology",1571,1585
+atus_00032.xml,RWT06_102,"Replicate weight 102, 2006 methodology",1586,1600
+atus_00032.xml,RWT06_103,"Replicate weight 103, 2006 methodology",1601,1615
+atus_00032.xml,RWT06_104,"Replicate weight 104, 2006 methodology",1616,1630
+atus_00032.xml,RWT06_105,"Replicate weight 105, 2006 methodology",1631,1645
+atus_00032.xml,RWT06_106,"Replicate weight 106, 2006 methodology",1646,1660
+atus_00032.xml,RWT06_107,"Replicate weight 107, 2006 methodology",1661,1675
+atus_00032.xml,RWT06_108,"Replicate weight 108, 2006 methodology",1676,1690
+atus_00032.xml,RWT06_109,"Replicate weight 109, 2006 methodology",1691,1705
+atus_00032.xml,RWT06_110,"Replicate weight 110, 2006 methodology",1706,1720
+atus_00032.xml,RWT06_111,"Replicate weight 111, 2006 methodology",1721,1735
+atus_00032.xml,RWT06_112,"Replicate weight 112, 2006 methodology",1736,1750
+atus_00032.xml,RWT06_113,"Replicate weight 113, 2006 methodology",1751,1765
+atus_00032.xml,RWT06_114,"Replicate weight 114, 2006 methodology",1766,1780
+atus_00032.xml,RWT06_115,"Replicate weight 115, 2006 methodology",1781,1795
+atus_00032.xml,RWT06_116,"Replicate weight 116, 2006 methodology",1796,1810
+atus_00032.xml,RWT06_117,"Replicate weight 117, 2006 methodology",1811,1825
+atus_00032.xml,RWT06_118,"Replicate weight 118, 2006 methodology",1826,1840
+atus_00032.xml,RWT06_119,"Replicate weight 119, 2006 methodology",1841,1855
+atus_00032.xml,RWT06_120,"Replicate weight 120, 2006 methodology",1856,1870
+atus_00032.xml,RWT06_121,"Replicate weight 121, 2006 methodology",1871,1885
+atus_00032.xml,RWT06_122,"Replicate weight 122, 2006 methodology",1886,1900
+atus_00032.xml,RWT06_123,"Replicate weight 123, 2006 methodology",1901,1915
+atus_00032.xml,RWT06_124,"Replicate weight 124, 2006 methodology",1916,1930
+atus_00032.xml,RWT06_125,"Replicate weight 125, 2006 methodology",1931,1945
+atus_00032.xml,RWT06_126,"Replicate weight 126, 2006 methodology",1946,1960
+atus_00032.xml,RWT06_127,"Replicate weight 127, 2006 methodology",1961,1975
+atus_00032.xml,RWT06_128,"Replicate weight 128, 2006 methodology",1976,1990
+atus_00032.xml,RWT06_129,"Replicate weight 129, 2006 methodology",1991,2005
+atus_00032.xml,RWT06_130,"Replicate weight 130, 2006 methodology",2006,2020
+atus_00032.xml,RWT06_131,"Replicate weight 131, 2006 methodology",2021,2035
+atus_00032.xml,RWT06_132,"Replicate weight 132, 2006 methodology",2036,2050
+atus_00032.xml,RWT06_133,"Replicate weight 133, 2006 methodology",2051,2065
+atus_00032.xml,RWT06_134,"Replicate weight 134, 2006 methodology",2066,2080
+atus_00032.xml,RWT06_135,"Replicate weight 135, 2006 methodology",2081,2095
+atus_00032.xml,RWT06_136,"Replicate weight 136, 2006 methodology",2096,2110
+atus_00032.xml,RWT06_137,"Replicate weight 137, 2006 methodology",2111,2125
+atus_00032.xml,RWT06_138,"Replicate weight 138, 2006 methodology",2126,2140
+atus_00032.xml,RWT06_139,"Replicate weight 139, 2006 methodology",2141,2155
+atus_00032.xml,RWT06_140,"Replicate weight 140, 2006 methodology",2156,2170
+atus_00032.xml,RWT06_141,"Replicate weight 141, 2006 methodology",2171,2185
+atus_00032.xml,RWT06_142,"Replicate weight 142, 2006 methodology",2186,2200
+atus_00032.xml,RWT06_143,"Replicate weight 143, 2006 methodology",2201,2215
+atus_00032.xml,RWT06_144,"Replicate weight 144, 2006 methodology",2216,2230
+atus_00032.xml,RWT06_145,"Replicate weight 145, 2006 methodology",2231,2245
+atus_00032.xml,RWT06_146,"Replicate weight 146, 2006 methodology",2246,2260
+atus_00032.xml,RWT06_147,"Replicate weight 147, 2006 methodology",2261,2275
+atus_00032.xml,RWT06_148,"Replicate weight 148, 2006 methodology",2276,2290
+atus_00032.xml,RWT06_149,"Replicate weight 149, 2006 methodology",2291,2305
+atus_00032.xml,RWT06_150,"Replicate weight 150, 2006 methodology",2306,2320
+atus_00032.xml,RWT06_151,"Replicate weight 151, 2006 methodology",2321,2335
+atus_00032.xml,RWT06_152,"Replicate weight 152, 2006 methodology",2336,2350
+atus_00032.xml,RWT06_153,"Replicate weight 153, 2006 methodology",2351,2365
+atus_00032.xml,RWT06_154,"Replicate weight 154, 2006 methodology",2366,2380
+atus_00032.xml,RWT06_155,"Replicate weight 155, 2006 methodology",2381,2395
+atus_00032.xml,RWT06_156,"Replicate weight 156, 2006 methodology",2396,2410
+atus_00032.xml,RWT06_157,"Replicate weight 157, 2006 methodology",2411,2425
+atus_00032.xml,RWT06_158,"Replicate weight 158, 2006 methodology",2426,2440
+atus_00032.xml,RWT06_159,"Replicate weight 159, 2006 methodology",2441,2455
+atus_00032.xml,RWT06_160,"Replicate weight 160, 2006 methodology",2456,2470
