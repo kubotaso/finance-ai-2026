@@ -22,18 +22,16 @@
 | [`lecture12`](lecture12/) | 第12回 | 企業金融とゾンビ企業・企業支援の政策評価 |
 | [`lecture13`](lecture13/) | 第13回 | データ入門・売上の集計と政策評価（DID・RDD） |
 | [`lecture14`](lecture14/) | 第14回 | Rで読むe-Statの政府統計（入門編・発展編） |
-| [`Lecture15`](Lecture15/) | 第15回 | Rで地図データを扱う |
+| [`lecture15`](lecture15/) | 第15回 | Rで地図データを扱う |
 | [`lecture16`](lecture16/) | 第16回 | 個票統計。国勢調査・ATUS・PSIDで夫婦の分析 |
 
 講義内容は、今後随時更新されます。第2回はon-demand videoの回になります。
 
 ## 使い方
 
-第14回までの講義本文は `lectureNN.pdf` です。第3回から第14回までは、同じ内容のMarkdown（`lectureNN.md`）も置いてあり、GitHub上でそのまま読めます。`workbook` フォルダには、授業で動かすnotebook（`.ipynb`）とPython script（`.py`）、そのデータが入っています。第11回にはR Markdown（`.Rmd`）、R script（`.R`）、仮想の株価CSVがあります。
+上の一覧から受講する回のフォルダを開くと、講義ノートやスライドをPDFで読めます。Markdown版の講義ノート（`lectureNN.md`）は、GitHub上でそのまま読めます。
 
-第13回の実習では、[sales.csv](lecture13/example/sales.csv) と [data_intro.R](lecture13/example/data_intro.R) を同じフォルダに置いて使います。
-
-第14回の[入門編](lecture14/lecture14.md)では、e-StatのAPIで完全失業率を取得し、日本と海外のGISデータの入手先も紹介します。[発展編](lecture14/lecture14_advanced.md)の全33図は、[付属のRコードとデータ](lecture14/example/estat_advanced/README.md)を使ってオフラインでも再現できます。
+実習用のノートブック、Python・Rのスクリプト、データは各回のフォルダにあります。個票を使う実習では、配布した集計表から図を再現できます。個票から再集計する手順とデータの取得先は、教材に付属するREADMEにまとめています。
 
 まとめてダウンロードしたい場合は、このページの「Code」から「Download ZIP」を選びます。
 
