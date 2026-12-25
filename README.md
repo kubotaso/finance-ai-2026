@@ -10,6 +10,7 @@
 | [`HW01`](HW01/) | 第2回・課題1 | Codex & VS code入門。動画：[Mac版](https://youtu.be/WBNtSK9K48w)、[Windows版](https://youtu.be/NrwnH4Avhnc) |
 | [`HW02`](HW02/) | 課題2 | 決算発表・業績予想修正前後の株価比較 |
 | [`HW03`](HW03/) | 課題3 | 架空データで、企業支援策の政策効果検証と不正受給調査 |
+| [`HW04`](HW04/) | 課題4 | AIで書く卒業論文と発表会 |
 | [`lecture03`](lecture03/) | 第3回 | PCの作業場所を理解し、Codexで編集する |
 | [`lecture04`](lecture04/) | 第4回 | Markdownで原稿を組み立て、Word・PDF・slideへ変換する |
 | [`lecture05`](lecture05/) | 第5回 | Python I：Jupyter、基本文法と現在価値 |
