@@ -2,10 +2,6 @@
 
 [講義ノート（PDF）](lecture17.pdf)・[講義ノート（Markdown）](lecture17.md)・[HW04の課題文](../HW04/課題文.md)
 
-## 米国のインフレ率と実質金利
-
-[inflation_agent](inflation_agent/) に、Codexへの指示、計算に使ったCSV、Pythonのプログラムが入っています。[データの出所](inflation_agent/sources.md)、[計算結果](inflation_agent/codex_report.md)、[チェック役の検算](inflation_agent/review.md)を順に読むと、何を使って計算し、結果をどう確かめたかが分かります。
-
 ## HW04の三つの作例
 
 | 研究テーマ | 作成記録（Markdown） | 論文（PDF） | 発表スライド（PDF） |
