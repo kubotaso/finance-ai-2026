@@ -25,6 +25,7 @@
 | [`lecture14`](lecture14/) | 第14回 | Rで読むe-Statの政府統計（入門編・発展編） |
 | [`lecture15`](lecture15/) | 第15回 | Rで地図データを扱う |
 | [`lecture16`](lecture16/) | 第16回 | 個票統計。国勢調査・ATUS・PSIDで夫婦の分析 |
+| [`lecture17`](lecture17/) | 第17回 | AIによる論文作成、技法と例 |
 
 講義内容は、今後随時更新されます。第2回はon-demand videoの回になります。
 
